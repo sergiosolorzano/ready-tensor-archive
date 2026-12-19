@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>We Ask AI To Generate Images From A Podcasts' Audio | Ready Tensor Archive</title>
+<meta name="description" content="Archived copy of the Ready Tensor publication &quot;We Ask AI To Generate Images From A Podcasts' Audio&quot; by Sergio Solorzano and Maurizio Raffone, published Dec 30, 2024.">
+<meta name="author" content="Sergio Solorzano, Maurizio Raffone">
+<link rel="stylesheet" href="../assets/archive.css">
+</head>
+<body>
+<div class="layout">
+<nav class="pub-nav" aria-label="Archive navigation"><a class="lnk back-link" href="../index.html"><svg class="chev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"></path></svg><span>Back to archive</span></a></nav>
+<main>
+<header class="pub-header">
+<div class="pub-meta"><span>Dec 30, 2024</span><span class="dot" aria-hidden="true">●</span><span>85 reads</span><span class="dot" aria-hidden="true">●</span><span>MIT License</span></div>
+<h1 class="pub-title">We Ask AI To Generate Images From A Podcasts' Audio</h1>
+<ul class="pub-tags" aria-label="Tags"><li>chatgpt</li><li>onnxruntime</li><li>stable_diffusion</li><li>unity</li><li>whisper</li></ul>
+<ul class="pub-authors" aria-label="Authors"><li>Sergio Solorzano</li><li>Maurizio Raffone</li></ul>
+</header>
+<ul class="pub-toolbar" aria-label="Archived files for this publication">
+<li><a href="publication.pdf">PDF</a></li>
+<li><a href="README.md">README.md</a></li>
+<li><a href="original.md">original.md</a></li>
+<li><a href="#arch-title">Archive record</a></li>
+</ul>
+<div class="page-container">
+<article class="content">
+<details class="toc-mobile"><summary>Table of contents</summary><ol class="toc-list"><li class="lvl-1"><a href="#abstract" title="Abstract">Abstract</a></li><li class="lvl-1"><a href="#we_ask_ai_to_generate_images_from_podcasts_audio" title="We Ask AI To Generate Images From Podcasts' Audio">We Ask AI To Generate Images From Podcasts' Audio</a></li><li class="lvl-1"><a href="#prototype_app_creates_contextual_images_for_audio_podcasts" title="Prototype App Creates Contextual Images For Audio Podcasts">Prototype App Creates Contextual Images For Audio Podcasts</a></li><li class="lvl-2"><a href="#motivation_for_this_post" title="Motivation For This Post">Motivation For This Post</a></li><li class="lvl-2"><a href="#audio-to-text-to-image" title="Audio-To-Text-To-Image">Audio-To-Text-To-Image</a></li><li class="lvl-1"><a href="#methodology" title="Methodology">Methodology</a></li><li class="lvl-1"><a href="#how_the_talkomic_app_works" title="How The Talkomic App Works">How The Talkomic App Works</a></li><li class="lvl-2"><a href="#chain_ai-model_workflow" title="Chain AI-Model WorkFlow">Chain AI-Model WorkFlow</a></li><li class="lvl-2"><a href="#the_ai_models" title="The AI Models">The AI Models</a></li><li class="lvl-2"><a href="#1_whisper_ai_model" title="1. Whisper AI Model">1. Whisper AI Model</a></li><li class="lvl-3"><a href="#whisper_configuration_with_olive" title="Whisper configuration with Olive">Whisper configuration with Olive</a></li><li class="lvl-3"><a href="#chunked_audio" title="Chunked Audio">Chunked Audio</a></li><li class="lvl-2"><a href="#2_chatgpt_model" title="2. ChatGPT Model">2. ChatGPT Model</a></li><li class="lvl-2"><a href="#3_stable_diffusion_ai_model" title="3. Stable Diffusion AI Model">3. Stable Diffusion AI Model</a></li><li class="lvl-3"><a href="#stable_diffusion_implementation" title="Stable Diffusion Implementation">Stable Diffusion Implementation</a></li><li class="lvl-2"><a href="#4_real-esrgan_ai_model" title="4. Real-ESRGAN AI Model">4. Real-ESRGAN AI Model</a></li><li class="lvl-1"><a href="#results" title="Results">Results</a></li><li class="lvl-2"><a href="#watch_the_trailer_of_the_talkomized_podcast" title="Watch the Trailer of the Talkomized Podcast">Watch the Trailer of the Talkomized Podcast</a></li><li class="lvl-2"><a href="#watch_the_final_talkomized_podcast_in_full" title="Watch the Final Talkomized Podcast in Full !">Watch the Final Talkomized Podcast in Full !</a></li><li class="lvl-2"><a href="#view_and_download_the_podcast_ai_images_here" title="View and Download The Podcast AI Images Here">View and Download The Podcast AI Images Here</a></li><li class="lvl-2"><a href="#see_ai_images_in_augmented_reality_with_the_tapgaze_app_bobile_app_here" title="See AI Images in Augmented Reality with the Tapgaze App Bobile App Here">See AI Images in Augmented Reality with the Tapgaze App Bobile App Here</a></li><li class="lvl-2"><a href="#esrgan_enhanced_example_image" title="ESRGAN Enhanced example image">ESRGAN Enhanced example image</a></li><li class="lvl-1"><a href="#thank_you_and_acknowledgements" title="Thank you and Acknowledgements">Thank you and Acknowledgements</a></li></ol></details>
+<div class="markdown">
+<h1 id="abstract">Abstract</h1>
+<h1 id="we_ask_ai_to_generate_images_from_podcasts_audio">We Ask AI To Generate Images From Podcasts' Audio</h1>
+<h1 id="prototype_app_creates_contextual_images_for_audio_podcasts">Prototype App Creates Contextual Images For Audio Podcasts<br><br></h1>
+<h2 id="motivation_for_this_post">Motivation For This Post</h2>
+<p>Watching a sound wave or unrelated images for a podcast that is published in a platform that supports video and images can be dull.</p>
+<p>We propose asking a trio of AI models, bundled in an app we call Talkomic, to generate images that that are closely tied to the audio content discussed in the podcast.</p>
+
+<p><img src="images/Compare-Podcast-scaled.webp" alt="Compare-Podcast-scaled.webp"></p>
+
+<p>The team at <a href="https://rendergon.com/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Rendergon Ltd </span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> responsible for the development of the <a href="https://tapgaze.com/video-gallery/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Tapgaze apps</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> has worked on this prototype. We are new to this field, keen to tinker and learn ! The prototype has been tested on the Unity Editor and Windows 11 build. It also provides a good start as a proof of concept to test the ability of AI models to help audio media augment its reach.</p>
+
+<h2 id="audio-to-text-to-image">Audio-To-Text-To-Image</h2>
+<p>The app’s AI Models transcribe an audio file to text and generate contexual images closely tied to the transcribed text.</p>
+<p>Visit the <a href="https://github.com/sergiosolorzano/TalkomicApp-Unity" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Github repo</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> where full implementation steps into Unity are further described.<br>
+<img src="images/git_screenshot.png" alt="git_screenshot.png"></p>
+
+<h1 id="methodology"><br>Methodology</h1>
+<h1 id="how_the_talkomic_app_works">How The Talkomic App Works<br><br></h1>
+<h2 id="chain_ai-model_workflow">Chain AI-Model WorkFlow</h2>
+<p>We chain the results of three AI models to generate the images for an audio podcast.</p>
+<p>We initially got the project to run with Unity’s neural network <a href="https://unity.com/blog/engine-platform/introducing-unity-muse-and-unity-sentis-ai" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Sentis</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>, currently on closed beta, and added some Onnxruntime to make it work. The project in this blog is exclusively based on Onnxruntime. Unity’s team is making great strides with Sentis and I look forward to future updates !</p>
+<p>In our Unity project, we run two of the AI models locally and access a third AI model remotely via an API.</p>
+<p>We bundle these models inside <a href="https://unity.com/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Unity3D</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.<br>
+<img src="images/diagram-flow-scaled.webp" alt="diagram-flow-scaled.webp"></p>
+
+<p>In a Unity scene we loop the AI Models over each podcast audio section to generate the contextual images.</p>
+<div class="external-embed" role="note" data-embed="youtube" data-video-id="1V0Vclc3xHA"><div class="external-embed-inner"><p class="external-embed-label">External YouTube video – not stored in this archive; it needs an internet connection.</p><p class="external-embed-link"><a href="https://www.youtube.com/watch?v=1V0Vclc3xHA" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>“Talkomic app - Tecshift f9 podcast image generation”</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p><p class="external-embed-by">Sergio Solorzano · youtube.com/watch?v=1V0Vclc3xHA · embedded on the Ready Tensor page at this position</p></div></div>
+
+<h2 id="the_ai_models"><br>The AI Models</h2>
+<p>We use <a href="https://onnx.ai/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Onnx AI</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> models format.</p>
+<h2 id="1_whisper_ai_model">1. Whisper AI Model</h2>
+<p>This model transcribes audio into text. Whisper is a Transformer based encoder-decoder model, also referred to as a sequence-to-sequence model. It was trained on 680k hours of labelled speech data annotated using large-scale weak supervision. This is the smallest of the 5 Whisper models available with 39M parameters, a great candidate to run on a mobile device.</p>
+<p>We convert the <a href="https://huggingface.co/openai/whisper-tiny" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>transformer whisper-tiny AI model</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> into <a href="https://onnxruntime.ai/docs/performance/olive.html#:~:text=Olive%20is%20an%20easy%2Dto,compression%2C%20optimization%2C%20and%20compilation." class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Onnx format using Microsoft Olive</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>. The Olive github repo has a <a href="https://github.com/microsoft/Olive/tree/main/examples/whisper" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>useful example</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> with the configuration required to optimize this model using ONNXRuntime tools:</p>
+<p>Whisper requires pre-and-post processing steps for audio inputs / model outputs. It would have been challenging to do this using python libraries in Unity. Fortunately Onnx optimization runs <a href="https://huggingface.co/docs/transformers/v4.32.1/en/model_doc/whisper#transformers.WhisperProcessor" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>WhisperProcessor</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> inside the AI Model, removing the need to code these outside! You can learn more about this feature and more in <a href="https://www.youtube.com/watch?v=7_0N1VL5ZmA" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Microsoft’s Build Onnxruntime demo</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+
+<h3 id="whisper_configuration_with_olive">Whisper configuration with Olive</h3>
+<p>I can suggest these steps for a quick whisper configuration with Olive:</p>
+<ol>
+<li>create and activate python 3.10 environment</li>
+<li>git clone</li>
+<li>cd <a href="https://github.com/microsoft/Olive" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Olive</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li>python -m pip install .</li>
+<li>cd ./examples/whisper</li>
+<li>python -m pip install -r requirements.txt</li>
+</ol>
+<p>Whisper workflow configuration (watch out with copy/paste formatting char errors):</p>
+<ol>
+<li>cd examples/whisper</li>
+<li>prepare the workflow config json: python prepare_whisper_configs.py –model_name openai/whisper-tiny.en</li>
+<li>Run config to optimize the model: python -m olive.workflows.run –config whisper_cpu_int8.json –setup</li>
+<li>Optimize the model: python -m olive.workflows.run –config whisper_cpu_int8.json</li>
+<li>Test a transcription: python test_transcription.py –config whisper_cpu_int8.json</li>
+<li>N.B. – To re-make the model you’d need to clean the cache and existing generated directories within the whisper directory</li>
+<li>To export the onnx model, the best candidate for the hardware config requested is in the zip models/ whisper_cpu_int8.zip directory CandidateModels\device-device\BestCandidateModel_1\model.onnx. Config settings at configurations.json and inference_config.json in this same directory.</li>
+</ol>
+<div class="external-embed" role="note" data-embed="youtube" data-video-id="syKJn-T8cjM"><div class="external-embed-inner"><p class="external-embed-label">External YouTube video – not stored in this archive; it needs an internet connection.</p><p class="external-embed-link"><a href="https://www.youtube.com/watch?v=syKJn-T8cjM" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>“Convert whisper ai model to onnx format using microsoft olive”</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p><p class="external-embed-by">Sergio Solorzano · youtube.com/watch?v=syKJn-T8cjM · embedded on the Ready Tensor page at this position</p></div></div>
+
+<h3 id="chunked_audio"><br>Chunked Audio</h3>
+<p>The Whisper model is designed to work on audio samples of up to 30s in duration. Hence we chunk the podcast for each section in chunks of max 30 seconds but load these as a loop in Whisper-tiny for each podcast section.</p>
+<p><img src="images/audio-chunks.webp" alt="audio-chunks.webp"></p>
+
+<h2 id="2_chatgpt_model">2. ChatGPT Model</h2>
+<p>As a large language model, and unlike Unet, Chatgpt can help us generate text that describes an image that is closely tied to the discussion in the podcast.</p>
+<ul>
+<li>Requests: Using <a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/chatgpt-quickstart?tabs=command-line%2Cjavascript-keyless%2Ctypescript-keyless%2Cpython-new&#x26;pivots=programming-language-csharp" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Azure OpenAI’s REST API</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>, we request with <a href="https://docs.unity3d.com/ScriptReference/Networking.UnityWebRequest.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>UnityWebRequest </span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> this description from ChatGPT 3.5-turbo AI model.</li>
+<li>Our prompt to ChatGPT which attempts to limit faces drawn for podcast participants: “Provide a concise answer of no more than {maxChatgptRequestedResponseWords} words: Describe an abstract image for this conversation. Do not use names of people or persons. Do not say in the description it is an image of a person. The center or protagonist of the image you describe is not a person. Do not explain the image you describe, only describe the image. This is the conversation:” &#x3C;section_transcribed_audio_chunks></li>
+</ul>
+
+<h2 id="3_stable_diffusion_ai_model">3. Stable Diffusion AI Model</h2>
+<p>These models are trained on 256-A 100 GPUs, ~150k hours, ~120M image-text pairs.</p>
+<p>Generally speaking, these are models trained to denoise random Gaussian noise step by step to get to an image: the neural network is trained to predict the noise at step t on a corrupted image, and reverse the probability density function to t0 or denoised image. A drawback is that they can be slow.</p>
+<p><img src="images/denoise-process.webp" alt="denoise-process.webp"><br>
+Image courtesy of this suggested blog <a href="https://yang-song.net/blog/2021/score/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>visually intuitive blog</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> and I can also suggest this <a href="https://huggingface.co/blog/annotated-diffusion" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>blog</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> to learn more.</p>
+<p><img src="images/unet-diagram.webp" alt="unet-diagram.webp"><a href="https://yang-song.net/blog/2021/score/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Image courtesy of this blog.</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p>
+
+<h3 id="stable_diffusion_implementation">Stable Diffusion Implementation</h3>
+<ul>
+<li>
+<p>We clone <a href="https://huggingface.co/CompVis/stable-diffusion-v1-4/tree/onnx" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>the stable diffusion v1.4 model from branch onnx</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> in Huggingface:<br>
+This is a type of diffusion model called <a href="https://arxiv.org/abs/2112.10752" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Latent Diffusion</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>: The model is trained to generate latent (compressed) representations of the images, which is faster than using the actual (larger) pixel space</p>
+</li>
+<li>
+<p>Get the onnx models and unet weights .pb file:</p>
+<ul>
+<li>the <a href="https://huggingface.co/CompVis/stable-diffusion-v1-4/tree/onnx" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>clone v1.4</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> above</li>
+<li>git <a href="https://huggingface.co/CompVis/stable-diffusion-v1-4/tree/onnx" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>clone v1.4 onnx branch</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li>or <a href="https://huggingface.co/bes-dev/stable-diffusion-v1-4-onnx/tree/main" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>also here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+</ul>
+</li>
+<li>
+<p>These are the main components in Latent Diffusion pipeline:</p>
+<ul>
+<li>Text Tokenizer (get cliptokenizer.onnx <a href="https://github.com/cassiebreviu/StableDiffusion/tree/main/StableDiffusion.ML.OnnxRuntime" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>): Your text prompt (of what to draw) is tokenized (into a list of tokens). The tokenizer used must match the one used by the Text Encoder model, in this case the CLIP model.</li>
+<li><a href="https://huggingface.co/docs/transformers/model_doc/clip#transformers.CLIPTextModel" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Text Encoder</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>: An AI model trained independently of the stable diffusion model used. It learns to associate text with images.
+<ul>
+<li>We use it to encode text to embeddings at UNet inference: In this step we transform your tokenized text prompt into into a vector that is used to guide the image generation</li>
+<li>This stable diffusion model uses the <a href="https://openai.com/index/clip/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>CLIP</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>  model (Contrastive Language–Image Pre-training)</li>
+<li>OpenAI claims CLIP efficiently learns visual concepts from natural language supervision.</li>
+</ul>
+</li>
+<li>Scheduler: The scheduling algorithm used to progressively add noise to the image during training. It helps compute the predicted denoised image representation from the previous noise representation and the predicted noise residual.</li>
+<li>U-Net Model: Stable diffusion is implemented on a U-Net architecture. The main concepts involved at Inference:
+<ul>
+<li>A latent noisy image is created as a starting point. The U-Net model steps through; at each step the output, being the noise residual, is used to compute a denoised latent image representation via a scheduler algorithm. At step 0 we get the clear denoised image.</li>
+<li>We create with the Text Encoder a set of (conditioned) embeddings for our text prompt (tokenized with the Text Tokenizer) and another unconditioned, meaning empty (random). We apply a guidance scale to lean closer towards what our conditioned embedding suggests rather than pure random unconditioned embedding.</li>
+</ul>
+</li>
+<li>Autoencoder (VAE): Separately trained to the U-Net model. At training it converts an image into a low dimensional latent (compressed) representation (AI model input). At inference it converts denoised latents (AI model output) generated by the reverse diffusion process into images.</li>
+</ul>
+</li>
+</ul>
+<p>The images for this podcast were generated with the following text prompt input to the stable diffusion model: “Create an image cyberpunk style. ”</p>
+
+<h2 id="4_real-esrgan_ai_model">4. Real-ESRGAN AI Model</h2>
+<p>We enhance the details of the 512×512 images generated by the stable diffusion AI model to crisper 2048×2048 resolutions.</p>
+<p>My suggested steps for quick git installation (steps up to date in my forked <a href="https://github.com/sergiosolorzano/real-esrgan" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>repo</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>):</p>
+<ul>
+<li>Clone the repo</li>
+<li>Get the models and move to project Real-ESRGAN/weights</li>
+<li>As it’s customary, a python environment is helpful and worked for me on a conda python 3.10 env</li>
+<li>cd into project Real-ESRGAN/</li>
+<li>python -m pip install -r requirements.txt</li>
+<li>python setup.py develop</li>
+<li>Set the target resolution in main.py, i.e. load_weights RealESRGAN_x8.pth and model scale (model = RealESRGAN(device, scale=4)) where scale=2/4/8</li>
+<li>Execute: python main.py</li>
+<li>Fast on linux running on cuda, slow on VBox running on cpu</li>
+</ul>
+
+<h1 id="results">Results<br></h1>
+<h2 id="watch_the_trailer_of_the_talkomized_podcast">Watch the Trailer of the Talkomized Podcast</h2>
+<div class="external-embed" role="note" data-embed="youtube" data-video-id="GYuQMtvJeN0"><div class="external-embed-inner"><p class="external-embed-label">External YouTube video – not stored in this archive; it needs an internet connection.</p><p class="external-embed-link"><a href="https://www.youtube.com/watch?v=GYuQMtvJeN0" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>“Talkomic app prototype trailer”</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p><p class="external-embed-by">Sergio Solorzano · youtube.com/watch?v=GYuQMtvJeN0 · embedded on the Ready Tensor page at this position</p></div></div>
+
+<p><br><br></p>
+<h2 id="watch_the_final_talkomized_podcast_in_full">Watch the Final Talkomized Podcast in Full !</h2>
+<div class="external-embed" role="note" data-embed="youtube" data-video-id="pWK4vFLD6_E"><div class="external-embed-inner"><p class="external-embed-label">External YouTube video – not stored in this archive; it needs an internet connection.</p><p class="external-embed-link"><a href="https://www.youtube.com/watch?v=pWK4vFLD6_E" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>“Episode 8 with Chaya Topas with AI-generated images with the Talkomic App”</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p><p class="external-embed-by">Tech Shift F9 · youtube.com/watch?v=pWK4vFLD6_E · embedded on the Ready Tensor page at this position</p></div></div>
+
+<p><br><br></p>
+<h2 id="view_and_download_the_podcast_ai_images_here">View and Download The Podcast AI Images<a href="https://tapgaze.com/blog/techshift-f9-talkomic-images/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span> Here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></h2>
+
+<h2 id="see_ai_images_in_augmented_reality_with_the_tapgaze_app_bobile_app_here">See AI Images in <a href="https://apps.apple.com/gb/app/tapgaze/id1534427791" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Augmented Reality with the Tapgaze App Bobile App Here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></h2>
+
+<p><br><br></p>
+<h2 id="esrgan_enhanced_example_image">ESRGAN Enhanced example image</h2>
+<p>All enhanced images available to download <a href="https://drive.google.com/drive/folders/1gArcVVaLbd1w6mpbJ7o00rOQNCVs-Qv0?usp=sharing" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+<p><i>Pre-processed Image:</i></p>
+<p><img src="images/image-preprocessing.webp" alt="image-preprocessing.webp"><br>
+<i>ESRGAN Post-Processed Image:</i></p>
+<p><img src="images/image-postprocessingesrgan.jpg" alt="image-postprocessingesrgan.jpg"></p>
+
+<h1 id="thank_you_and_acknowledgements">Thank you and Acknowledgements</h1>
+<p>Special thanks to Jason Gauci co-host at <a href="https://www.programmingthrowdown.com/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Programming Throwdown podcast </span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> whose idea shared on this podcast served as inspiration for this prototype.</p>
+<p>I am thrilled and truly grateful to <a href="https://linktr.ee/techshiftf9" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Maurizio Raffone at Tech Shift F9 Podcast </span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> for trusting me to run a proof of concept of the Talkomic app prototype with the audio file of a fantastic episode in this podcast.</p>
+<p>We thank <a href="https://github.com/Maks-s/sd-akashic" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>@sd-akashic</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> <a href="https://github.com/Haoming02/stable-diffusion-for-unity" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>@Haoming02</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> <a href="https://github.com/cassiebreviu/StableDiffusion" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>@Microsoft</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> for helping to better understand onnxruntime implementation in Unity.</p>
+<p>We thank <a href="https://huggingface.co/ai-forever/Real-ESRGAN" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>ai-forever</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> for posting the models and <a href="https://github.com/ai-forever/Real-ESRGAN" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>git repo</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+<p>and <a href="https://github.com/yasirkula/UnitySimpleFileBrowser" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>yasirkula's Simple File Browser</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+</div>
+</article>
+<aside class="sidebar" aria-label="Contents and archive record">
+<div class="aside-inner">
+<nav class="toc" aria-labelledby="toc-title"><h2 class="side-title" id="toc-title">Table of contents</h2><ol class="toc-list"><li class="lvl-1"><a href="#abstract" title="Abstract">Abstract</a></li><li class="lvl-1"><a href="#we_ask_ai_to_generate_images_from_podcasts_audio" title="We Ask AI To Generate Images From Podcasts' Audio">We Ask AI To Generate Images From Podcasts' Audio</a></li><li class="lvl-1"><a href="#prototype_app_creates_contextual_images_for_audio_podcasts" title="Prototype App Creates Contextual Images For Audio Podcasts">Prototype App Creates Contextual Images For Audio Podcasts</a></li><li class="lvl-2"><a href="#motivation_for_this_post" title="Motivation For This Post">Motivation For This Post</a></li><li class="lvl-2"><a href="#audio-to-text-to-image" title="Audio-To-Text-To-Image">Audio-To-Text-To-Image</a></li><li class="lvl-1"><a href="#methodology" title="Methodology">Methodology</a></li><li class="lvl-1"><a href="#how_the_talkomic_app_works" title="How The Talkomic App Works">How The Talkomic App Works</a></li><li class="lvl-2"><a href="#chain_ai-model_workflow" title="Chain AI-Model WorkFlow">Chain AI-Model WorkFlow</a></li><li class="lvl-2"><a href="#the_ai_models" title="The AI Models">The AI Models</a></li><li class="lvl-2"><a href="#1_whisper_ai_model" title="1. Whisper AI Model">1. Whisper AI Model</a></li><li class="lvl-3"><a href="#whisper_configuration_with_olive" title="Whisper configuration with Olive">Whisper configuration with Olive</a></li><li class="lvl-3"><a href="#chunked_audio" title="Chunked Audio">Chunked Audio</a></li><li class="lvl-2"><a href="#2_chatgpt_model" title="2. ChatGPT Model">2. ChatGPT Model</a></li><li class="lvl-2"><a href="#3_stable_diffusion_ai_model" title="3. Stable Diffusion AI Model">3. Stable Diffusion AI Model</a></li><li class="lvl-3"><a href="#stable_diffusion_implementation" title="Stable Diffusion Implementation">Stable Diffusion Implementation</a></li><li class="lvl-2"><a href="#4_real-esrgan_ai_model" title="4. Real-ESRGAN AI Model">4. Real-ESRGAN AI Model</a></li><li class="lvl-1"><a href="#results" title="Results">Results</a></li><li class="lvl-2"><a href="#watch_the_trailer_of_the_talkomized_podcast" title="Watch the Trailer of the Talkomized Podcast">Watch the Trailer of the Talkomized Podcast</a></li><li class="lvl-2"><a href="#watch_the_final_talkomized_podcast_in_full" title="Watch the Final Talkomized Podcast in Full !">Watch the Final Talkomized Podcast in Full !</a></li><li class="lvl-2"><a href="#view_and_download_the_podcast_ai_images_here" title="View and Download The Podcast AI Images Here">View and Download The Podcast AI Images Here</a></li><li class="lvl-2"><a href="#see_ai_images_in_augmented_reality_with_the_tapgaze_app_bobile_app_here" title="See AI Images in Augmented Reality with the Tapgaze App Bobile App Here">See AI Images in Augmented Reality with the Tapgaze App Bobile App Here</a></li><li class="lvl-2"><a href="#esrgan_enhanced_example_image" title="ESRGAN Enhanced example image">ESRGAN Enhanced example image</a></li><li class="lvl-1"><a href="#thank_you_and_acknowledgements" title="Thank you and Acknowledgements">Thank you and Acknowledgements</a></li></ol></nav>
+<section class="resources" aria-labelledby="res-0"><h2 class="side-title" id="res-0">Code</h2><ul><li><a class="lnk ext" href="https://github.com/sergiosolorzano/real-esrgan" target="_blank" rel="noopener noreferrer"><span>Real esrgan</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li><li><a class="lnk ext" href="https://huggingface.co/CompVis/stable-diffusion-v1-4/tree/onnx" target="_blank" rel="noopener noreferrer"><span>Onnx</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li><li><a class="lnk ext" href="https://huggingface.co/openai/whisper-tiny" target="_blank" rel="noopener noreferrer"><span>Whisper tiny</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li><li><a class="lnk ext" href="https://learn.microsoft.com/en-us/azure/ai-services/openai/chatgpt-quickstart?tabs=command-line%2Cjavascript-keyless%2Ctypescript-keyless%2Cpython-new&amp;pivots=programming-language-csharp" target="_blank" rel="noopener noreferrer"><span>Chatgpt quickstart</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li></ul></section>
+<section class="resources" aria-labelledby="res-1"><h2 class="side-title" id="res-1">Datasets</h2><ul><li><a class="lnk ext" href="https://www.youtube.com/watch?v=bfhjocPqB3Y" target="_blank" rel="noopener noreferrer"><span>Watch</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li></ul></section><p class="note side-note">Code and dataset entries are external links listed on the Ready Tensor page; their content is not stored in this archive.</p>
+<section class="archive-info" aria-labelledby="arch-title">
+<h2 class="side-title" id="arch-title">Archive record</h2>
+<dl>
+<dt>Original URL</dt><dd><a class="lnk ext" href="https://app.readytensor.ai/publications/we-ask-ai-to-generate-images-from-a-podcasts-audio-KXvlYJgFryRJ" target="_blank" rel="noopener noreferrer"><span>app.readytensor.ai/publications/we-ask-ai-to-generate-images-from-a-podcasts-audio-KXvlYJgFryRJ</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br><span class="note">Ready Tensor goes offline on 30 December 2026.</span></dd>
+<dt>Authors</dt><dd>Sergio Solorzano, Maurizio Raffone</dd>
+<dt>Published</dt><dd>Dec 30, 2024 (2024-12-30T11:50:16Z)</dd>
+<dt>Licence label on the Ready Tensor page</dt><dd>MIT License</dd>
+<dt>Licence statement in the article</dt><dd>None found.</dd>
+
+
+<dt>Project links (from the article)</dt><dd><a class="lnk ext" href="https://github.com/sergiosolorzano/TalkomicApp-Unity" target="_blank" rel="noopener noreferrer"><span>Talkomic app code (GitHub)</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></dd><dd><a class="lnk ext" href="https://github.com/sergiosolorzano/real-esrgan" target="_blank" rel="noopener noreferrer"><span>Real-ESRGAN fork (GitHub)</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></dd>
+<dt>Reads</dt><dd>85, as displayed on 19 December 2026</dd>
+<dt>Archived</dt><dd>19 December 2026</dd>
+<dt>Files</dt><dd><a href="publication.pdf">publication.pdf</a> · <a href="original.md">original.md</a> · <a href="README.md">README.md</a> · <span class="note">images/ folder: 8 image files shown in the article</span></dd>
+</dl>
+</section>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<footer class="archive-footer">
+<div class="archive-footer-inner">
+<a class="back-link" href="../index.html">‹ Back to archive</a>
+<span>Archived from Ready Tensor on 19 December 2026. Article text, figures and code belong to the authors.</span>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity Resolution: Learned Representations of Tabular Data with a Classic Neural Network | Ready Tensor Archive</title>
+<meta name="description" content="Archived copy of the Ready Tensor publication &quot;Entity Resolution: Learned Representations of Tabular Data with a Classic Neural Network&quot; by Sergio Solorzano, published May 16, 2025.">
+<meta name="author" content="Sergio Solorzano">
+<link rel="stylesheet" href="../assets/archive.css">
+</head>
+<body>
+<div class="layout">
+<nav class="pub-nav" aria-label="Archive navigation"><a class="lnk back-link" href="../index.html"><svg class="chev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"></path></svg><span>Back to archive</span></a></nav>
+<main>
+<header class="pub-header">
+<div class="pub-meta"><span>May 16, 2025</span><span class="dot" aria-hidden="true">●</span><span>29 reads</span><span class="dot" aria-hidden="true">●</span><span>MIT License</span></div>
+<h1 class="pub-title">Entity Resolution: Learned Representations of Tabular Data with a Classic Neural Network</h1>
+<ul class="pub-tags" aria-label="Tags"><li>artificial_intelligence</li><li>deduplication</li><li>deep_learning</li><li>entity_resolution</li><li>neural_network</li></ul>
+<ul class="pub-authors" aria-label="Authors"><li>Sergio Solorzano</li></ul>
+</header>
+<ul class="pub-toolbar" aria-label="Archived files for this publication">
+<li><a href="publication.pdf">PDF</a></li>
+<li><a href="README.md">README.md</a></li>
+<li><a href="original.md">original.md</a></li>
+<li><a href="#arch-title">Archive record</a></li>
+</ul>
+<div class="page-container">
+<article class="content">
+<details class="toc-mobile"><summary>Table of contents</summary><ol class="toc-list"><li class="lvl-1"><a href="#introduction" title="Introduction">Introduction</a></li><li class="lvl-1"><a href="#methodology" title="Methodology">Methodology</a></li><li class="lvl-1"><a href="#training_and_evaluation_datasets" title="Training and Evaluation Datasets">Training and Evaluation Datasets</a></li><li class="lvl-2"><a href="#feature_engineering" title="Feature Engineering:">Feature Engineering:</a></li><li class="lvl-2"><a href="#data_rules_used_to_generate_positive_and_negative_triplet_samples" title="Data rules used to generate positive and negative triplet samples:">Data rules used to generate positive and negative triplet samples:</a></li><li class="lvl-2"><a href="#test_dataset" title="Test dataset">Test dataset</a></li><li class="lvl-2"><a href="#enhanced_test_dataset" title="Enhanced Test dataset">Enhanced Test dataset</a></li><li class="lvl-2"><a href="#training_and_evaluation_datasets_distributions" title="Training and Evaluation Datasets distributions">Training and Evaluation Datasets distributions</a></li><li class="lvl-3"><a href="#original_training_and_evaluation_data_distributions" title="Original Training and Evaluation Data Distributions:">Original Training and Evaluation Data Distributions:</a></li><li class="lvl-3"><a href="#transformed_training_data_distributions" title="Transformed Training Data Distributions:">Transformed Training Data Distributions:</a></li><li class="lvl-3"><a href="#transformed_evaluation_data_distributions" title="Transformed Evaluation Data Distributions:">Transformed Evaluation Data Distributions:</a></li><li class="lvl-3"><a href="#transformed_comparison_of_training_and_evaluation_data_distributions" title="Transformed Comparison of Training and Evaluation Data Distributions:">Transformed Comparison of Training and Evaluation Data Distributions:</a></li><li class="lvl-2"><a href="#encoder" title="Encoder">Encoder</a></li><li class="lvl-3"><a href="#loss_criterion" title="Loss Criterion">Loss Criterion</a></li><li class="lvl-3"><a href="#model_summary_and_layer_architecture" title="Model Summary and Layer Architecture">Model Summary and Layer Architecture</a></li><li class="lvl-3"><a href="#batch_size" title="Batch size">Batch size</a></li><li class="lvl-3"><a href="#scheduler_and_optimizer" title="Scheduler and Optimizer">Scheduler and Optimizer</a></li><li class="lvl-3"><a href="#normalization" title="Normalization">Normalization</a></li><li class="lvl-3"><a href="#regularization" title="Regularization">Regularization</a></li><li class="lvl-3"><a href="#activation_functions" title="Activation Functions">Activation Functions</a></li><li class="lvl-3"><a href="#similarity" title="Similarity">Similarity</a></li><li class="lvl-1"><a href="#experiments" title="Experiments">Experiments</a></li><li class="lvl-2"><a href="#experiment_1_contrastive_loss" title="Experiment 1: Contrastive Loss">Experiment 1: Contrastive Loss</a></li><li class="lvl-3"><a href="#encoder_layer_architecture_without_layer_normalization" title="Encoder Layer Architecture Without Layer Normalization">Encoder Layer Architecture Without Layer Normalization</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results" title="Hierarchical Clustering Results">Hierarchical Clustering Results</a></li><li class="lvl-3"><a href="#conclusions" title="Conclusions:">Conclusions:</a></li><li class="lvl-3"><a href="#experiment_1b_-_a_quick_detour_contrastive_loss_with_early_layer_normalization" title="Experiment 1.B - A Quick Detour: Contrastive Loss with Early Layer Normalization">Experiment 1.B - A Quick Detour: Contrastive Loss with Early Layer Normalization</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results_contrastive_approach_with_normalization" title="Hierarchical Clustering Results: Contrastive Approach With Normalization">Hierarchical Clustering Results: Contrastive Approach With Normalization</a></li><li class="lvl-2"><a href="#experiment_2_triplet_margin_loss" title="Experiment 2: Triplet Margin Loss">Experiment 2: Triplet Margin Loss</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results_for_the_model_trained_with_tripletmarginloss_criterion" title="Hierarchical Clustering Results for the model trained with TripletMarginLoss Criterion">Hierarchical Clustering Results for the model trained with TripletMarginLoss Criterion</a></li><li class="lvl-3"><a href="#network_tested_with_triplet_margin_loss_criterion_and_enhanced_test_dataset" title="Network Tested with Triplet Margin Loss criterion and Enhanced Test Dataset">Network Tested with Triplet Margin Loss criterion and Enhanced Test Dataset</a></li><li class="lvl-2"><a href="#experiment_3_network_trained_with_triplet_margin_loss_criterion_and_hard-mined_triplet_samples" title="Experiment 3: Network Trained with Triplet Margin Loss criterion And Hard-Mined Triplet samples">Experiment 3: Network Trained with Triplet Margin Loss criterion And Hard-Mined Triplet samples</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results-2" title="Hierarchical Clustering Results">Hierarchical Clustering Results</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results_using_the_enhanced_test_dataset" title="Hierarchical Clustering Results using the Enhanced Test Dataset">Hierarchical Clustering Results using the Enhanced Test Dataset</a></li><li class="lvl-1"><a href="#undocumented_tests" title="Undocumented Tests">Undocumented Tests</a></li><li class="lvl-1"><a href="#conclusion" title="Conclusion">Conclusion</a></li><li class="lvl-1"><a href="#tech_stack" title="Tech Stack">Tech Stack</a></li><li class="lvl-1"><a href="#project_files" title="Project Files">Project Files</a></li><li class="lvl-1"><a href="#references" title="References">References</a></li></ol></details>
+<div class="markdown">
+<p><img src="images/embed_dim_reduced_umap_epoch_0032.png" alt="embed_dim_reduced_umap_epoch_0032.png"></p>
+<h1 id="introduction">Introduction</h1>
+<p>As part of our experimentation with methods for entity resolution tasks (see our publication <a href="../entity-resolution-meta-blocking-and-klsh/index.html" class="lnk internal"><span>"Meta-blocking with KLSH"</span></a>), we perform an exploration of the usefulness of a feed forward network's learned representations of record features for tabular data which serve as inputs for an entity resolution clustering algorithm.</p>
+<p>The code project is an experimental prototype for research and does not address full error handling or production standards, and it's rather a setup for quick prototyping.</p>
+<p>In this experiment we create imaginary data that contains piano model records and we try to separate these by model according to its features.</p>
+<p>We use a supervised siamese-like feed-forward neural network with a dual loss criterion which aims at setting entities' features apart in the representation space based on these features' embedding similarity.</p>
+<p>We compare the clustering results of these representations to ground truth using a hierarchical clustering algorithm.</p>
+<p>We conclude the selected rotation-invariant architecture performs well on representation reconstruction tasks but semantic representations of the entities' features results are volatile and thus inconclusive. A rethink of the network architecture can help to stand to par with machine learning methods for tabular data.</p>
+<p>The code for this repo is available in the <a href="https://github.com/sergiosolorzano/entity_resolution/tree/main/siameselike_encoder" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Github repo</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+<p><a href="https://deepwiki.com/sergiosolorzano/entity_resolution/2-siameselike-encoder-system" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Visit here this project's github code repo DeepWiki Page</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> structured AI-generated documentation of the code repo.<br>
+<a href="https://deepwiki.com/sergiosolorzano/entity_resolution/2-siameselike-encoder-system" class="lnk ext" target="_blank" rel="noopener noreferrer"><span><img src="images/DeepWiki-sergiosolorzano_entity__resolution-blue.svg" alt="DeepWiki"></span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p>
+
+<h1 id="methodology">Methodology</h1>
+<p>Our approach aims at generating embeddings of record features with a neural network which will serve as inputs to a hierarchical clustering algorithm to clusters records.</p>
+<p>We choose a <a href="https://www.baeldung.com/cs/siamese-networks" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>siamese</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>-like feed-forward neural network. It aims at setting entities apart in the representation space and based on the similarity of each record's feature embeddings. We calculate similarity by manipulating distance to reflect similarity.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">sim_anchor_pos <span class="token operator">=</span> torch<span class="token punctuation">.</span>clamp<span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> dist_anchor_pos <span class="token operator">/</span> margin<span class="token punctuation">,</span> <span class="token builtin">min</span><span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token builtin">max</span><span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">)</span></code></pre></div>
+<p>We take a supervised training approach using a dual loss criterion: MSE loss on numeric and cross-entropy on category reconstructed feature values; TripletMarginLoss/ContrastiveLoss criterion on learned representation ecludean distances, albeit implicitly this helps us gauge a measure for similarity <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.TripletMarginLoss.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span><em>"This is used for measuring a relative similarity between samples."</em></span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+<p>Our training and evaluation datasets contain multiple sets, referred as triplets, with three records each: an <em>anchor</em> or a base record; a record somewhat similar to the anchor referred as a <em>positive</em>, and a third dissimilar to the first two and referred as a <em>negative</em>.  Each record is a piano model. It's therefore worth noting that an epoch trains the model and generates embeddings for each triplet record separately but with the same model and shared parameters.</p>
+<p>We compute how far these records are represented in the embedding space and a loss is calculated by the TripletMarginLoss/ContrastiveLoss criterion which changes model gradients to get those similar closer or push apart those different subject to a margin threshold.</p>
+<p>Based on our results and <a href="https://wcxie.github.io/Weicheng-Xie/pdf/ICIP2019.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>existing literature</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>, we further refine the training approach by selecting harder records based on their distance.</p>
+<p>We add an auxiliary reconstruction head for each feature in the network to keep track that the information for each feature in the representation space if preserved.</p>
+<p>Finally, the resulting encoder learned representations from the model become an input to a <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>hierarchical clustering algorithm</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> and we compare these results to ground truth. Thus we will often refer herein to the neural network as an encoder in that it generates embedding inputs where hopefully semantically similar records are placed together in the representation space, and those different far apart.</p>
+
+<h1 id="training_and_evaluation_datasets">Training and Evaluation Datasets</h1>
+<p>Both training and evaluation datasets are imaginary datasets that were created using a spreadsheet with rules to establish record dissimilarity. The training dataset counts with over 13,000 triplets or over 40,000 piano records. The evaluation dataset counts with over 2400 triplets or over 7000 records.</p>
+<h2 id="feature_engineering">Feature Engineering:</h2>
+<p>Size:</p>
+<ul>
+<li>Training: 13500 triplets</li>
+<li>Evaluation: 2300 triplets</li>
+</ul>
+<p>Features:</p>
+<ul>
+<li>Quality - Categorical: 0-9</li>
+<li>Resonance - Continuous</li>
+<li>Tension - Continuous</li>
+<li>Longevity - Date</li>
+</ul>
+<p>Transformations:</p>
+<ul>
+<li>Category: We use the category value</li>
+<li>NumericContinuous: Min-Max Normalization for each feature range (-1,1) with added noise from a gaussian distribution of mean=0 std=0.05.</li>
+<li>Time: Date is projected to quarter circle and converts the normalized time fraction into cosine and sine values</li>
+</ul>
+<h2 id="data_rules_used_to_generate_positive_and_negative_triplet_samples">Data rules used to generate positive and negative triplet samples:</h2>
+<ul>
+<li>Positive Entity Rules: Max units away from Anchor</li>
+</ul>
+<blockquote>
+<ul>
+<li>Quality: 2</li>
+<li>Tension: 4</li>
+<li>Resonance: 6</li>
+<li>Longevity Days: 5</li>
+<li>Longevity Months: 2</li>
+<li>Longevity Years: 5</li>
+</ul>
+</blockquote>
+<ul>
+<li>Negative Entity Rules: Units away from Anchor</li>
+</ul>
+<blockquote>
+<ul>
+<li>Quality: More than 3</li>
+<li>Tension: More than 4</li>
+<li>Resonance: More than 5.3</li>
+<li>Longevity Days: Up to 28 days</li>
+<li>Longevity Months: Between 3 and 4</li>
+<li>Longevity Years: Betwen 6 and 10</li>
+</ul>
+</blockquote>
+
+<h2 id="test_dataset">Test dataset</h2>
+<p>Our test dataset contains 10 records which are two piano models and we aim to separate these records by model.</p>
+<p>We use the data rules mentioned above to generate a positive and a negative record from an anchor to which we add small variations. This produces two groups of 5 records each for ground truth, one reflecting positive records and another for negative records. We expect the clustering algorithm to results in two clusters.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>tension</th>
+<th>resonance</th>
+<th>longevity</th>
+<th>quality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8.25</td>
+<td>10.168</td>
+<td>01/12/2025</td>
+<td>5</td>
+</tr>
+<tr>
+<td>8.1</td>
+<td>10.518</td>
+<td>01/12/2024</td>
+<td>6</td>
+</tr>
+<tr>
+<td>8.3</td>
+<td>9.75</td>
+<td>05/11/2026</td>
+<td>4</td>
+</tr>
+<tr>
+<td>8.4</td>
+<td>9.638</td>
+<td>01/11/2025</td>
+<td>6</td>
+</tr>
+<tr>
+<td>8.5</td>
+<td>10.128</td>
+<td>15/12/2025</td>
+<td>5</td>
+</tr>
+<tr>
+<td>13.44</td>
+<td>5.75</td>
+<td>07/09/2019</td>
+<td>2</td>
+</tr>
+<tr>
+<td>13.42</td>
+<td>5.5</td>
+<td>07/09/2018</td>
+<td>3</td>
+</tr>
+<tr>
+<td>13.41</td>
+<td>6</td>
+<td>07/09/2020</td>
+<td>1</td>
+</tr>
+<tr>
+<td>13.5</td>
+<td>5</td>
+<td>07/04/2019</td>
+<td>2</td>
+</tr>
+<tr>
+<td>13.38</td>
+<td>6.25</td>
+<td>27/09/2019</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="enhanced_test_dataset">Enhanced Test dataset</h2>
+<p>We generate this dataset by changing one feature in record 0 of the Test dataset and add these rows (10-13) to the test dataset. Record 14 is a variation of the second piano model (quality feature is changed) in the test dataset.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Tension</th>
+<th>Resonance</th>
+<th>Longevity</th>
+<th>Quality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>13.38</td>
+<td>10.168</td>
+<td>01/12/2025</td>
+<td>5</td>
+</tr>
+<tr>
+<td>11</td>
+<td>8.25</td>
+<td>6.25</td>
+<td>01/12/2025</td>
+<td>5</td>
+</tr>
+<tr>
+<td>12</td>
+<td>8.25</td>
+<td>10.168</td>
+<td>27/09/2019</td>
+<td>5</td>
+</tr>
+<tr>
+<td>13</td>
+<td>8.25</td>
+<td>10.168</td>
+<td>01/12/2025</td>
+<td>2</td>
+</tr>
+<tr>
+<td>14</td>
+<td>13.42</td>
+<td>5.5</td>
+<td>07/09/2018</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="training_and_evaluation_datasets_distributions">Training and Evaluation Datasets distributions</h2>
+<h3 id="original_training_and_evaluation_data_distributions">Original Training and Evaluation Data Distributions:</h3>
+<p><img src="images/original_anchor_stats.png" alt="original_anchor_stats.png"><br>
+<img src="images/original_positive_stats.png" alt="original_positive_stats.png"><br>
+<img src="images/original_negative_stats.png" alt="original_negative_stats.png"></p>
+<h3 id="transformed_training_data_distributions">Transformed Training Data Distributions:</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/train_quality_hg.png" alt="train_quality_hg.png"></td>
+<td><img src="images/train_resonance_hg.png" alt="train_resonance_hg.png"></td>
+</tr>
+<tr>
+<td><img src="images/train_tension_hg.png" alt="train_tension_hg.png"></td>
+<td><img src="images/train_longevitycos_hg.png" alt="train_longevitycos_hg.png"></td>
+</tr>
+<tr>
+<td><img src="images/train_longevitysin_hg.png" alt="train_longevitysin_hg.png"></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="transformed_evaluation_data_distributions">Transformed Evaluation Data Distributions:</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/eval_quality_hg.png" alt="eval_quality_hg.png"></td>
+<td><img src="images/eval_resonance_hg.png" alt="eval_resonance_hg.png"></td>
+</tr>
+<tr>
+<td><img src="images/eval_tension_hg.png" alt="eval_tension_hg.png"></td>
+<td><img src="images/eval_longevitycos_hg.png" alt="eval_longevitycos_hg.png"></td>
+</tr>
+<tr>
+<td><img src="images/eval_longevitysin_hg.png" alt="eval_longevitysin_hg.png"></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="transformed_comparison_of_training_and_evaluation_data_distributions">Transformed Comparison of Training and Evaluation Data Distributions:</h3>
+<p><img src="images/transf_anchor_stats.png" alt="transf_anchor_stats.png"><br>
+<img src="images/transf_positive_stats.png" alt="transf_positive_stats.png"><br>
+<img src="images/transf_negative_stats.png" alt="transf_negative_stats.png"></p>
+
+<h2 id="encoder">Encoder</h2>
+<p>Siamese-like feed-forward neural network.</p>
+<h3 id="loss_criterion">Loss Criterion</h3>
+<p>We apply the sum of two loss criterions to train the model.</p>
+<p>a) Record Distance Loss:</p>
+<ul>
+<li><a href="https://pytorch.org/docs/stable/generated/torch.nn.TripletMarginLoss.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>TripletMarginLoss</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> using Pytorch implementation on ecludean distances based on <a href="https://arxiv.org/abs/1503.03832" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>FaceNet: A Unified Embedding for Face Recognition and Clustering</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> where anchor-positive should be closer than anchor-negative by at least margin.</li>
+</ul>
+<mjx-container class="MathJax" jax="SVG" display="true"><svg style="vertical-align: -0.566ex;" xmlns="http://www.w3.org/2000/svg" width="49.384ex" height="2.262ex" role="img" focusable="false" viewBox="0 -750 21827.6 1000" aria-label="L(a, p, n) = \max \{ d(a_i, p_i) - d(a_i, n_i) + \text{margin},\ 0 \}"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D43F" d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"></path></g><g data-mml-node="mo" transform="translate(681,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path></g><g data-mml-node="mi" transform="translate(1070,0)"><path data-c="1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path></g><g data-mml-node="mo" transform="translate(1599,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mi" transform="translate(2043.7,0)"><path data-c="1D45D" d="M23 287Q24 290 25 295T30 317T40 348T55 381T75 411T101 433T134 442Q209 442 230 378L240 387Q302 442 358 442Q423 442 460 395T497 281Q497 173 421 82T249 -10Q227 -10 210 -4Q199 1 187 11T168 28L161 36Q160 35 139 -51T118 -138Q118 -144 126 -145T163 -148H188Q194 -155 194 -157T191 -175Q188 -187 185 -190T172 -194Q170 -194 161 -194T127 -193T65 -192Q-5 -192 -24 -194H-32Q-39 -187 -39 -183Q-37 -156 -26 -148H-6Q28 -147 33 -136Q36 -130 94 103T155 350Q156 355 156 364Q156 405 131 405Q109 405 94 377T71 316T59 280Q57 278 43 278H29Q23 284 23 287ZM178 102Q200 26 252 26Q282 26 310 49T356 107Q374 141 392 215T411 325V331Q411 405 350 405Q339 405 328 402T306 393T286 380T269 365T254 350T243 336T235 326L232 322Q232 321 229 308T218 264T204 212Q178 106 178 102Z"></path></g><g data-mml-node="mo" transform="translate(2546.7,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mi" transform="translate(2991.3,0)"><path data-c="1D45B" d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path></g><g data-mml-node="mo" transform="translate(3591.3,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path></g><g data-mml-node="mo" transform="translate(4258.1,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mo" transform="translate(5313.9,0)"><path data-c="6D" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path data-c="61" d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path data-c="78" d="M201 0Q189 3 102 3Q26 3 17 0H11V46H25Q48 47 67 52T96 61T121 78T139 96T160 122T180 150L226 210L168 288Q159 301 149 315T133 336T122 351T113 363T107 370T100 376T94 379T88 381T80 383Q74 383 44 385H16V431H23Q59 429 126 429Q219 429 229 431H237V385Q201 381 201 369Q201 367 211 353T239 315T268 274L272 270L297 304Q329 345 329 358Q329 364 327 369T322 376T317 380T310 384L307 385H302V431H309Q324 428 408 428Q487 428 493 431H499V385H492Q443 385 411 368Q394 360 377 341T312 257L296 236L358 151Q424 61 429 57T446 50Q464 46 499 46H516V0H510H502Q494 1 482 1T457 2T432 2T414 3Q403 3 377 3T327 1L304 0H295V46H298Q309 46 320 51T331 63Q331 65 291 120L250 175Q249 174 219 133T185 88Q181 83 181 74Q181 63 188 55T206 46Q208 46 208 23V0H201Z" transform="translate(1333,0)"></path></g><g data-mml-node="mo" transform="translate(7174.9,0)"><path data-c="7B" d="M434 -231Q434 -244 428 -250H410Q281 -250 230 -184Q225 -177 222 -172T217 -161T213 -148T211 -133T210 -111T209 -84T209 -47T209 0Q209 21 209 53Q208 142 204 153Q203 154 203 155Q189 191 153 211T82 231Q71 231 68 234T65 250T68 266T82 269Q116 269 152 289T203 345Q208 356 208 377T209 529V579Q209 634 215 656T244 698Q270 724 324 740Q361 748 377 749Q379 749 390 749T408 750H428Q434 744 434 732Q434 719 431 716Q429 713 415 713Q362 710 332 689T296 647Q291 634 291 499V417Q291 370 288 353T271 314Q240 271 184 255L170 250L184 245Q202 239 220 230T262 196T290 137Q291 131 291 1Q291 -134 296 -147Q306 -174 339 -192T415 -213Q429 -213 431 -216Q434 -219 434 -231Z"></path></g><g data-mml-node="mi" transform="translate(7674.9,0)"><path data-c="1D451" d="M366 683Q367 683 438 688T511 694Q523 694 523 686Q523 679 450 384T375 83T374 68Q374 26 402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487H491Q506 153 506 145Q506 140 503 129Q490 79 473 48T445 8T417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157Q33 205 53 255T101 341Q148 398 195 420T280 442Q336 442 364 400Q369 394 369 396Q370 400 396 505T424 616Q424 629 417 632T378 637H357Q351 643 351 645T353 664Q358 683 366 683ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="mo" transform="translate(8194.9,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path></g><g data-mml-node="msub" transform="translate(8583.9,0)"><g data-mml-node="mi"><path data-c="1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path></g><g data-mml-node="mi" transform="translate(562,-150) scale(0.707)"><path data-c="1D456" d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g><g data-mml-node="mo" transform="translate(9439.8,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="msub" transform="translate(9884.5,0)"><g data-mml-node="mi"><path data-c="1D45D" d="M23 287Q24 290 25 295T30 317T40 348T55 381T75 411T101 433T134 442Q209 442 230 378L240 387Q302 442 358 442Q423 442 460 395T497 281Q497 173 421 82T249 -10Q227 -10 210 -4Q199 1 187 11T168 28L161 36Q160 35 139 -51T118 -138Q118 -144 126 -145T163 -148H188Q194 -155 194 -157T191 -175Q188 -187 185 -190T172 -194Q170 -194 161 -194T127 -193T65 -192Q-5 -192 -24 -194H-32Q-39 -187 -39 -183Q-37 -156 -26 -148H-6Q28 -147 33 -136Q36 -130 94 103T155 350Q156 355 156 364Q156 405 131 405Q109 405 94 377T71 316T59 280Q57 278 43 278H29Q23 284 23 287ZM178 102Q200 26 252 26Q282 26 310 49T356 107Q374 141 392 215T411 325V331Q411 405 350 405Q339 405 328 402T306 393T286 380T269 365T254 350T243 336T235 326L232 322Q232 321 229 308T218 264T204 212Q178 106 178 102Z"></path></g><g data-mml-node="mi" transform="translate(536,-150) scale(0.707)"><path data-c="1D456" d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g><g data-mml-node="mo" transform="translate(10714.5,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path></g><g data-mml-node="mo" transform="translate(11325.7,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="mi" transform="translate(12325.9,0)"><path data-c="1D451" d="M366 683Q367 683 438 688T511 694Q523 694 523 686Q523 679 450 384T375 83T374 68Q374 26 402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487H491Q506 153 506 145Q506 140 503 129Q490 79 473 48T445 8T417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157Q33 205 53 255T101 341Q148 398 195 420T280 442Q336 442 364 400Q369 394 369 396Q370 400 396 505T424 616Q424 629 417 632T378 637H357Q351 643 351 645T353 664Q358 683 366 683ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="mo" transform="translate(12845.9,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path></g><g data-mml-node="msub" transform="translate(13234.9,0)"><g data-mml-node="mi"><path data-c="1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path></g><g data-mml-node="mi" transform="translate(562,-150) scale(0.707)"><path data-c="1D456" d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g><g data-mml-node="mo" transform="translate(14090.9,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="msub" transform="translate(14535.5,0)"><g data-mml-node="mi"><path data-c="1D45B" d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path></g><g data-mml-node="mi" transform="translate(633,-150) scale(0.707)"><path data-c="1D456" d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g><g data-mml-node="mo" transform="translate(15462.5,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path></g><g data-mml-node="mo" transform="translate(16073.7,0)"><path data-c="2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path></g><g data-mml-node="mtext" transform="translate(17073.9,0)"><path data-c="6D" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q351 442 364 440T387 434T406 426T421 417T432 406T441 395T448 384T452 374T455 366L457 361L460 365Q463 369 466 373T475 384T488 397T503 410T523 422T546 432T572 439T603 442Q729 442 740 329Q741 322 741 190V104Q741 66 743 59T754 49Q775 46 803 46H819V0H811L788 1Q764 2 737 2T699 3Q596 3 587 0H579V46H595Q656 46 656 62Q657 64 657 200Q656 335 655 343Q649 371 635 385T611 402T585 404Q540 404 506 370Q479 343 472 315T464 232V168V108Q464 78 465 68T468 55T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z"></path><path data-c="61" d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" transform="translate(833,0)"></path><path data-c="72" d="M36 46H50Q89 46 97 60V68Q97 77 97 91T98 122T98 161T98 203Q98 234 98 269T98 328L97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 60 434T96 436Q112 437 131 438T160 441T171 442H174V373Q213 441 271 441H277Q322 441 343 419T364 373Q364 352 351 337T313 322Q288 322 276 338T263 372Q263 381 265 388T270 400T273 405Q271 407 250 401Q234 393 226 386Q179 341 179 207V154Q179 141 179 127T179 101T180 81T180 66V61Q181 59 183 57T188 54T193 51T200 49T207 48T216 47T225 47T235 46T245 46H276V0H267Q249 3 140 3Q37 3 28 0H20V46H36Z" transform="translate(1333,0)"></path><path data-c="67" d="M329 409Q373 453 429 453Q459 453 472 434T485 396Q485 382 476 371T449 360Q416 360 412 390Q410 404 415 411Q415 412 416 414V415Q388 412 363 393Q355 388 355 386Q355 385 359 381T368 369T379 351T388 325T392 292Q392 230 343 187T222 143Q172 143 123 171Q112 153 112 133Q112 98 138 81Q147 75 155 75T227 73Q311 72 335 67Q396 58 431 26Q470 -13 470 -72Q470 -139 392 -175Q332 -206 250 -206Q167 -206 107 -175Q29 -140 29 -75Q29 -39 50 -15T92 18L103 24Q67 55 67 108Q67 155 96 193Q52 237 52 292Q52 355 102 398T223 442Q274 442 318 416L329 409ZM299 343Q294 371 273 387T221 404Q192 404 171 388T145 343Q142 326 142 292Q142 248 149 227T179 192Q196 182 222 182Q244 182 260 189T283 207T294 227T299 242Q302 258 302 292T299 343ZM403 -75Q403 -50 389 -34T348 -11T299 -2T245 0H218Q151 0 138 -6Q118 -15 107 -34T95 -74Q95 -84 101 -97T122 -127T170 -155T250 -167Q319 -167 361 -139T403 -75Z" transform="translate(1725,0)"></path><path data-c="69" d="M69 609Q69 637 87 653T131 669Q154 667 171 652T188 609Q188 579 171 564T129 549Q104 549 87 564T69 609ZM247 0Q232 3 143 3Q132 3 106 3T56 1L34 0H26V46H42Q70 46 91 49Q100 53 102 60T104 102V205V293Q104 345 102 359T88 378Q74 385 41 385H30V408Q30 431 32 431L42 432Q52 433 70 434T106 436Q123 437 142 438T171 441T182 442H185V62Q190 52 197 50T232 46H255V0H247Z" transform="translate(2225,0)"></path><path data-c="6E" d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" transform="translate(2503,0)"></path></g><g data-mml-node="mo" transform="translate(20132.9,0)"><path data-c="2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g data-mml-node="mtext" transform="translate(20577.6,0)"><path data-c="A0" d=""></path></g><g data-mml-node="mn" transform="translate(20827.6,0)"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g><g data-mml-node="mo" transform="translate(21327.6,0)"><path data-c="7D" d="M65 731Q65 745 68 747T88 750Q171 750 216 725T279 670Q288 649 289 635T291 501Q292 362 293 357Q306 312 345 291T417 269Q428 269 431 266T434 250T431 234T417 231Q380 231 345 210T298 157Q293 143 292 121T291 -28V-79Q291 -134 285 -156T256 -198Q202 -250 89 -250Q71 -250 68 -247T65 -230Q65 -224 65 -223T66 -218T69 -214T77 -213Q91 -213 108 -210T146 -200T183 -177T207 -139Q208 -134 209 3L210 139Q223 196 280 230Q315 247 330 250Q305 257 280 270Q225 304 212 352L210 362L209 498Q208 635 207 640Q195 680 154 696T77 713Q68 713 67 716T65 731Z"></path></g></g></g></svg></mjx-container>
+<p>or,</p>
+<ul>
+<li>Contrastive Loss based on the <em><a href="https://www.researchgate.net/publication/4246277_Dimensionality_Reduction_by_Learning_an_Invariant_Mapping" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Dimensionality Reduction by Learning an Invariant Mapping paper</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></em> using Ecludean distances for anchor-positive and anchor-negative records and a margin.</li>
+</ul>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">distances <span class="token operator">=</span> torch<span class="token punctuation">.</span>norm<span class="token punctuation">(</span>embedding1 <span class="token operator">-</span> embedding2<span class="token punctuation">,</span> p<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">,</span> dim<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">)</span>
+loss <span class="token operator">=</span> <span class="token number">0.5</span> <span class="token operator">*</span> <span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">-</span>label<span class="token punctuation">)</span> <span class="token operator">*</span> distances<span class="token operator">**</span><span class="token number">2</span> <span class="token operator">+</span> label <span class="token operator">*</span> torch<span class="token punctuation">.</span>clamp<span class="token punctuation">(</span>self<span class="token punctuation">.</span>margin <span class="token operator">-</span> distances<span class="token punctuation">,</span> <span class="token builtin">min</span><span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token operator">**</span><span class="token number">2</span><span class="token punctuation">)</span></code></pre></div>
+<p>We <a href="https://qdrant.tech/articles/triplet-loss/#" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>experiment with the two above</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> to observe resulting differences because Contrastive loss encourages anchor and positive samples distance to be zero while TripletMarginLoss allows for some intra-class variance for as long as a margin exists between samples of different clusters.</p>
+<p>b) Feature Reconstruction Task:<br>
+An auxiliary loss task by reconstructing feature values from the embedding space and implemented as a regression objective: We apply a <a href="https://pytorch.org/docs/stable/generated/torch.nn.functional.cross_entropy.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>cross entropy loss</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> on categorical features and <a href="https://pytorch.org/docs/stable/generated/torch.nn.functional.mse_loss.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>MSE loss</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> on numerical features.</p>
+<p>This combined loss guides the model to limit the drift of feature values in the representation space away from its actual values due to the triplets' records distance constraint. The benefits of balancing both objectives can be inferred from <a href="https://arxiv.org/html/2410.19745v1" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>existing literature</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>. We note that we observe triplet loss reaches a near zero value in the early stages of training and it's the auxiliary task that then drives embeddings for the remainder of the training epochs. Thus we also tested early stopping once the triplet loss reached ~zero.</p>
+<h3 id="model_summary_and_layer_architecture">Model Summary and Layer Architecture</h3>
+<p>The encoder's layer architecture for learned representations follows an arrow shape starting with small dimension inputs → widening middle layers → compact output. We initially expand the low-level layer dimensions, maintain the size for the high-level dimension across all features, a combined layer of the concatenated high-level layers which we expand to finally produce a more compact 128-dimensional hidden state of all input features.</p>
+<p>This architecture counts over 200k model parameters.</p>
+<p><img src="images/encoder_arch.png" alt="encoder_arch.png"></p>
+<p><img src="images/layers_diagram.png" alt="layers_diagram.png"></p>
+<h3 id="batch_size">Batch size</h3>
+<p>We run training and evaluation with 128 size and the dataloader shuffle enabled and disabled.</p>
+<h3 id="scheduler_and_optimizer">Scheduler and Optimizer</h3>
+<p>We train the model with <a href="https://arxiv.org/abs/1711.05101" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>CyclicLRWithRestarts Scheduler</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> and thank Maksym Pyrozhok for the published <a href="https://github.com/mpyrozhok/adamwr/blob/master/cyclic_scheduler.py" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>open-source implementation</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>. Its cyclic nature for learning rates and its flexible policy helped us experiment quite quickly with different architectures to exit local minima.</p>
+<p>We combine this scheduler with the popular <a href="https://pytorch.org/docs/stable/generated/torch.optim.AdamW.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>optim.AdamW</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>. We follow the suggestion from existing literature that supports that AdamW weight decay can generalize better in that it is decoupled from gradient updates and hence it escapes Adam's approach where the weight decay is implicitly tied to the learning rate so changing our learning rate affects how strongly weight decay penalizes the model's weights.</p>
+<h3 id="normalization">Normalization</h3>
+<p>We normalize model output embeddings before loss metric calculations to maintain the stability of the model. This removes vector magnitude as a factor so distances are purely angular and the model does not minimize loss simply by increasing the norm of vectors but encode information on vector direction.</p>
+<h3 id="regularization">Regularization</h3>
+<p>We apply dropout = 0.3 on the early layers.<br>
+To avoid overfitting we further apply weight decay on all layers with values between 0.00001 to 0.000005, except for the combined layer 0.01 which we observe memorizes the training data.</p>
+<h3 id="activation_functions">Activation Functions</h3>
+<p><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.ReLU.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Pytorch's ReLU</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> implementation except for LeakyReLu implementation in the tension feature reconstruction task layer to aid exploding gradients.</p>
+<h3 id="similarity">Similarity</h3>
+<p>We calculate the similarities by transforming the ecludean distance as in inversely scaling this distance relative to the triplet loss margin, which we then normalize to ∈[0, 1].</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">sim_anchor_pos <span class="token operator">=</span> torch<span class="token punctuation">.</span>clamp<span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> dist_anchor_pos <span class="token operator">/</span> margin<span class="token punctuation">,</span> <span class="token builtin">min</span><span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token builtin">max</span><span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">)</span></code></pre></div>
+<p>So that,</p>
+<ul>
+<li>When distance = 0: similarity = 1 (identical embeddings)</li>
+<li>When distance = margin: similarity = 0 (completely dissimilar)</li>
+<li>When distance > margin: similarity = 0 (we clamp)</li>
+</ul>
+
+<h1 id="experiments">Experiments</h1>
+<h2 id="experiment_1_contrastive_loss">Experiment 1: Contrastive Loss</h2>
+<h3 id="encoder_layer_architecture_without_layer_normalization">Encoder Layer Architecture Without Layer Normalization</h3>
+<p>We train the model applying ContrastiveLoss criterion using</p>
+<ul>
+<li>Ecludean distance</li>
+<li>margin = 2</li>
+<li>combined sum loss of both the Contrastive Loss and Auxiliary loss</li>
+<li>cyclicLRWithRestarts_restart_period = 5</li>
+<li>Most layers LR = 0.001</li>
+<li>Dataloader shuffle disabled</li>
+</ul>
+<p>Training loss converges relatively quickly. We help the model extend triplet record distance loss training to separate records by setting Margin=2.<br>
+<img src="images/train_loss_hist_contrastive_0.png" alt="train_loss_hist_contrastive_0.png"></p>
+<p>Anchor-positive separation from anchor-negative results:<br>
+To generate this <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.hist.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>pyplot histogram</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> we parametrize density=True (density=1), 50 bins and equal bin width (1/50=0.02), thus max sum of heights=50.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/distance_distrib_Train_e_0_contrastive_0.png" alt="distance_distrib_Train_e_0_contrastive_0.png"></td>
+<td><img src="images/distance_distrib_Train_e_50_contrastive_0.png" alt="distance_distrib_Train_e_50_contrastive_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Train_e_100_contrastive_0.png" alt="distance_distrib_Train_e_100_contrastive_0.png"></td>
+<td><img src="images/distance_distrib_Train_e_200_contrastive_0.png" alt="distance_distrib_Train_e_100_contrastive_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_0_contrastive_0.png" alt="distance_distrib_Eval_e_0_contrastive_0.png"></td>
+<td><img src="images/distance_distrib_Eval_e_50_contrastive_0.png" alt="distance_distrib_Eval_e_50_contrastive_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_100_contrastive_0.png" alt="distance_distrib_Eval_e_100_contrastive_0.png"></td>
+<td><img src="images/distance_distrib_Eval_e_200_contrastive_0.png" alt="distance_distrib_Eval_e_200_contrastive_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Embedding Representations Training Evolution visualized in a 2D Manifold: You can see the full training evolution <a href="https://vimeo.com/1083084853?share=copy#t=0" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<img src="images/Embeddings_umap_evolution_Contrastive_Loss_0_short.gif" alt="Embeddings_umap_evolution_Contrastive_Loss_0_short.gif"></p>
+<p>Reconstruction error results:<br>
+<img src="images/runtime_metrics_bar_contrastive_0.png" alt="runtime_metrics_bar_contrastive_0.png"></p>
+<p>Since we achieve total separation, AUROC=1. Assuming contrastive 70% threshold, we get 100% F1, recall and precision. This indicates embeddings may be collapsing.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/tne_auroc_contrastive_0.png" alt="tne_auroc_contrastive_0.png"></td>
+<td><img src="images/tne_cm_contrastive_0.png" alt="tne_cm_contrastive_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="hierarchical_clustering_results">Hierarchical Clustering Results</h3>
+<p>We input the resulting embeddings of our test dataset from running inference with the trained encoder using the contrastive loss criterion and without layer normalization. We fit the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>AgglomerativeClustering</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> method with a low ecludean distance threshold of 0.2.</p>
+<p>We find the distances of the embeddings are not correctly separated. The clustering algorithm cannot semantically classify correctly classes when these are not provided as triplets.</p>
+<p><img src="images/distance_matrix_heatmap_contrastive_0.png" alt="distance_matrix_heatmap_contrastive_0.png"></p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+<p>Inference Reconstruction error performs well:<br>
+<img src="images/test_dataset_regression_contrastive_0.png" alt="test_dataset_regression_contrastive_0.png"></p>
+<h3 id="conclusions">Conclusions:</h3>
+<ul>
+<li>Margin=1 loss reaches zero immediately. Margin=2 takes a few more epochs but the clustering test dataset results are the same.</li>
+</ul>
+<p>Despite we achieve training and evaluation feature embeddings similarity separation in the embedding space, the representations similarities for the training, evaluation and test datasets indicate the model is pushing dissimilar pairs to the margin boundary and those similar to the other extreme. Pretty much and as mentioned in the <a href="https://arxiv.org/pdf/2305.16536" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>literature</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>, embeddings seem to collapse into a small sub-space so the clustering result is binary instead of the model learning the subtleties of the data.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical Cluster results at Epoch <span class="token number">10</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">3</span> <span class="token number">0</span> <span class="token number">3</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">2</span> <span class="token number">1</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Hierarchical Cluster results at Epoch <span class="token number">50</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Hierarchical Cluster results at Epoch <span class="token number">100</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Hierarchical Cluster results at Epoch <span class="token number">400</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span> <span class="token punctuation">(</span>clusters here are <span class="token number">0</span> <span class="token keyword">and</span> <span class="token number">1</span> but their order makes no difference<span class="token punctuation">)</span><span class="token punctuation">.</span></code></pre></div>
+<p>The above mentioned paper offers multiple explanations including <em>as training proceeds, (S)GD forgets the learned subclass features and collapses class representations</em>.  In our scenario semantic representations fail but the reconstruction error is relative low.</p>
+<p>Furthermore, we consider that during training the model focuses execessively on the <em>easier</em> triplets so that when these are a majority and their loss near zero, the model stops learning and fails to generalize. Intuition follows that early training focus on harder-negatives can help the model bring positives and negatives more optimally apart.</p>
+<p><em>If the algorithm is trained with excessive "easy" triplets, the model may gravitate to a suboptimal output that does not generalize well.</em>, <a href="https://www.v7labs.com/blog/triplet-loss" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Deval Shah</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p>
+<p>We note the hierarchical clustering results with with dataloader shuffle enabled results in similar feature reconstruction errors but significantly worse clustering results:</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+
+<h3 id="experiment_1b_-_a_quick_detour_contrastive_loss_with_early_layer_normalization">Experiment 1.B - A Quick Detour: Contrastive Loss with Early Layer Normalization</h3>
+<p>The above mentioned results led us to believe the model overfits. We add <a href="https://pytorch.org/docs/stable/generated/torch.nn.BatchNorm1d.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>batch normalization</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> to the early layers for better generalization, the rest of the modelling assumptions remain.</p>
+<p>We found the training is significantly slower and combined loss plateaus higher (0.05 vs 1.0); evaluation results follow training with several epochs lag and it results in worse separation and evaluation accuracy results. This is in line with with the findings outlined in <a href="https://www.mindee.com/blog/batch-normalization" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>The Danger of Batch Normalization in Deep Learning</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+<p>Training Loss:<br>
+<img src="images/train_loss_hist_contrastive_1.png" alt="train_loss_hist_contrastive_1.png"></p>
+<p>Comparable successful separation results:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/distance_distrib_Train_e_0_contrastive_1.png" alt="distance_distrib_Train_e_0_contrastive_1.png"></td>
+<td><img src="images/distance_distrib_Train_e_50_contrastive_1.png" alt="distance_distrib_Train_e_50_contrastive_1.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Train_e_100_contrastive_1.png" alt="distance_distrib_Train_e_100_contrastive_1.png"></td>
+<td><img src="images/distance_distrib_Train_e_400_contrastive_1.png" alt="distance_distrib_Train_e_400_contrastive_1.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_0_contrastive_1.png" alt="distance_distrib_Eval_e_0_contrastive_1.png"></td>
+<td><img src="images/distance_distrib_Eval_e_50_contrastive_1.png" alt="distance_distrib_Eval_e_50_contrastive_1.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_100_contrastive_1.png" alt="distance_distrib_Eval_e_100_contrastive_1.png"></td>
+<td><img src="images/distance_distrib_Eval_e_400_contrastive_1.png" alt="distance_distrib_Eval_e_400_contrastive_1.png"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Embedding Representations Training Evolution visualized in a 2D Manifold: You can see the full training evolution <a href="https://vimeo.com/1083084853?share=copy#t=0" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.<br>
+<img src="images/Embeddings_Umap_Evoluation_Contrastive_Loss_1_short.gif" alt="Embeddings_Umap_Evoluation_Contrastive_Loss_1_short.gif"></p>
+<p>Worse Evaluation Reconstruction error metrics, particular for the tension feature:<br>
+<img src="images/runtime_metrics_bar_contrastive_1.png" alt="runtime_metrics_bar_contrastive_1.png"></p>
+<h3 id="hierarchical_clustering_results_contrastive_approach_with_normalization">Hierarchical Clustering Results: Contrastive Approach With Normalization</h3>
+<p>We obtain similar results to our prior experiement. Inference Reconstruction error performs well except for the tension feature:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/test_dataset_regression_contrastive_1.png" alt="test_dataset_regression_contrastive_1.png"></td>
+<td><img src="images/distance_matrix_heatmap_contrastive_1.png" alt="distance_matrix_heatmap_contrastive_1.png"></td>
+</tr>
+</tbody>
+</table></div>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+
+<h2 id="experiment_2_triplet_margin_loss">Experiment 2: Triplet Margin Loss</h2>
+<p>We train the model with <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.TripletMarginLoss.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Pytorch's TripletMarginLoss</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> loss criterion implementation.</p>
+<p>Other modelling assumptions:</p>
+<ul>
+<li>we apply TripletMarginLoss criterion</li>
+<li>we enable the dataLoader shuffle</li>
+<li>we apply the remaining assumptions as outlined in our experiment outlined above where we applied Contrastive loss.</li>
+</ul>
+<p>Training triplet marginig loss converges quickly.<br>
+<img src="images/train_loss_hist_tripletloss_shuffle_0.png" alt="train_loss_hist_tripletloss_shuffle_0.png"></p>
+<p>Anchor-positive distance separation from anchor-negative Evaluation are good results, but visualization of these embeddings on a 2D manifold show that these are not stable:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/distance_distrib_Train_e_0_tripletloss_shuffle_0.png" alt="distance_distrib_Train_e_0_tripletloss_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Train_e_50_tripletloss_shuffle_0.png" alt="distance_distrib_Train_e_50_tripletloss_shuffle_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Train_e_100_tripletloss_shuffle_0.png" alt="distance_distrib_Train_e_100_tripletloss_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Train_e_200_tripletloss_shuffle_0.png" alt="distance_distrib_Train_e_200_tripletloss_shuffle_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_0_tripletloss_shuffle_0.png" alt="distance_distrib_Eval_e_0_tripletloss_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Eval_e_50_tripletloss_shuffle_0.png" alt="distance_distrib_Eval_e_50_tripletloss_shuffle_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_100_tripletloss_shuffle_0.png" alt="distance_distrib_Eval_e_100_tripletloss_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Eval_e_200_tripletloss_shuffle_0.png" alt="distance_distrib_Eval_e_200_tripletloss_shuffle_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Embedding Representations Training Evolution visualized in a 2D Manifold: Shows the relative distances between entity embedding vectors and the clusters these form. You can see the full training evolution <a href="https://vimeo.com/1083289150?share=copy#t=0" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.<br>
+<img src="images/Embeddings_Umap_Evolution_TripletMarginLoss_with_Shuffle_0_short.gif" alt="Embeddings_Umap_Evolution_TripletMarginLoss_with_Shuffle_0_short.gif"></p>
+<p>Reconstruction error results:<br>
+<img src="images/runtime_metrics_bar_tripletloss_shuffle_0.png" alt="runtime_metrics_bar_tripletloss_shuffle_0.png"></p>
+<p>It results in AUROC=1. Assuming contrastive 70% threshold, we get 100% F1, recall and precision. This indicates embeddings may be collapsing.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/tne_auroc_tripletloss_shuffle_0.png" alt="tne_auroc_tripletloss_shuffle_0.png"></td>
+<td><img src="images/tne_cm_tripletloss_shuffle_0.png" alt="tne_cm_tripletloss_shuffle_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hierarchical_clustering_results_for_the_model_trained_with_tripletmarginloss_criterion">Hierarchical Clustering Results for the model trained with TripletMarginLoss Criterion</h3>
+<p>The clustering algorithm semantically classifies the classes correctly despite these are not provided as triplets.<br>
+Inference Reconstruction error performs well.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/test_dataset_reconstruction_error_tripletloss_shuffle_0.png" alt="test_dataset_reconstruction_error_tripletloss_shuffle_0.png"></td>
+<td><img src="images/distance_matrix_heatmap_tripletloss_shuffle_0.png" alt="distance_matrix_heatmapdistance_matrix_heatmap_tripletloss_shuffle_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<p>We note hierarchical clustering results with the dataloader shuffle disabled results in similar feature reconstruction results but worse clustering classifications:</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+
+<h3 id="network_tested_with_triplet_margin_loss_criterion_and_enhanced_test_dataset">Network Tested with Triplet Margin Loss criterion and Enhanced Test Dataset</h3>
+<p>We run inference on the model and clustering algorithm using the test enhanced dataset.</p>
+<p>Feature reconstrution error results are good.<br>
+We find the quality feature drives the cluster result since record 13 should be allocated to cluster zero and record 14 to 1:</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical cluster results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+<p><img src="images/test_dataset_reconstruction_error_tripletloss_tailsuppressed_shuffle_1.png" alt="test_dataset_reconstruction_error_tripletloss_tailsuppressed_shuffle_1.png"></p>
+<p>This second enhanced dataset helps us conclude learned embedding representations are not fully meaninful and the model may be incorrectly overrepresenting certain features.</p>
+
+<h2 id="experiment_3_network_trained_with_triplet_margin_loss_criterion_and_hard-mined_triplet_samples">Experiment 3: Network Trained with Triplet Margin Loss criterion And Hard-Mined Triplet samples</h2>
+<p>We aim at focusing on the hardest negative samples.</p>
+<p>We exclude 1% of the easier anchor-positives for each batch which are already effectively learned and contribute zero loss; and keep the hardest 5% of the anchor-negatives. A surviving batch sample meets both criteria.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">valid_positives <span class="token operator">=</span> dist_ap <span class="token operator">>=</span> pos_threshold
+valid_negatives <span class="token operator">=</span> dist_an <span class="token operator">&#x3C;=</span> neg_threshold
+valid_triplets <span class="token operator">=</span> valid_positives <span class="token operator">&#x26;</span> valid_negatives</code></pre></div>
+<p>Other modelling assumptions:</p>
+<ul>
+<li>we apply TripletMarginLoss criterion</li>
+<li>we enable the dataLoader shuffle</li>
+<li>we apply the remaining assumptions as outlined in our experiment outlined above where we applied Contrastive loss</li>
+</ul>
+<p>Surviving Samples during Training and Training Loss Evolution</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/surviving_outlier_suppressed_triplet_shuffle.png" alt="surviving_outlier_suppressed_triplet_shuffle.png"></td>
+<td><img src="images/train_loss_hist_tailsuppressed_shuffle_0.png" alt="train_loss_hist_tailsuppressed_shuffle_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Anchor-positive separation from anchor-negative results</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/distance_distrib_Train_e_0_tailsuppressed_shuffle_0.png" alt="distance_distrib_Train_e_0_tailsuppressed_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Train_e_50_tailsuppressed_shuffle_0.png" alt="distance_distrib_Train_e_50_tailsuppressed_shuffle_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Train_e_100_tailsuppressed_shuffle_0.png" alt="distance_distrib_Train_e_100_tailsuppressed_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Train_e_200_tailsuppressed_shuffle_0.png" alt="distance_distrib_Train_e_100_tailsuppressed_shuffle_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_0_tailsuppressed_shuffle_0.png" alt="distance_distrib_Eval_e_0_tailsuppressed_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Eval_e_50_tailsuppressed_shuffle_0.png" alt="distance_distrib_Eval_e_50_tailsuppressed_shuffle_0.png"></td>
+</tr>
+<tr>
+<td><img src="images/distance_distrib_Eval_e_100_tailsuppressed_shuffle_0.png" alt="distance_distrib_Eval_e_100_tailsuppressed_shuffle_0.png"></td>
+<td><img src="images/distance_distrib_Eval_e_200_tailsuppressed_shuffle_0.png" alt="distance_distrib_Eval_e_200_tailsuppressed_shuffle_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<p>Embedding Representations Training Evolution visualized in a 2D Manifold: You can see the full training evolution <a href="https://vimeo.com/1083299141?share=copy#t=0" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>here</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<img src="images/embeddings_umap_evolution_tripletloss_tailsuppressed_shuffle_short.gif" alt="embeddings_umap_evolution_tripletloss_tailsuppressed_shuffle_short.gif"></p>
+<p>Reconstruction error results:<br>
+<img src="images/runtime_metrics_bar_tailsuppressed_shuffle_0.png" alt="runtime_metrics_bar_tailsuppressed_shuffle_0.png"></p>
+<p>Since we achieve total separation, AUROC=1. Assuming contrastive 70% threshold, we get 100% F1, recall and precision. This indicates embeddings may be collapsing.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/tne_auroc_tailsuppressed_shuffle_0.png" alt="tne_auroc_tailsuppressed_shuffle_0.png"></td>
+<td><img src="images/tne_cm_tailsuppressed_shuffle_0.png" alt="tne_cm_tailsuppressed_shuffle_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="hierarchical_clustering_results-2">Hierarchical Clustering Results</h3>
+<p>The inference feature reconstruction error results are good and the clustering algorithm correctly classifies the records.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/test_dataset_reconstruction_error_tripletloss_tailsuppressed_shuffle_0.png" alt="test_dataset_reconstruction_error_tripletloss_tailsuppressed_shuffle_0.png"></td>
+<td><img src="images/distance_matrix_heatmap_tailsuppressed_shuffle_0.png" alt="distance_matrix_heatmap_tailsuppressed_shuffle_0.png"></td>
+</tr>
+</tbody>
+</table></div>
+<p>We note hierarchical clustering results with the dataloader shuffle disabled results in similar feature reconstruction results but worse clustering classifications:</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+
+<h3 id="hierarchical_clustering_results_using_the_enhanced_test_dataset">Hierarchical Clustering Results using the Enhanced Test Dataset</h3>
+<p>We test the testing enhanced dataset and the model trained with the triplet margin loss criterion and hard-negative mined samples.</p>
+<p>Feature Reconstrution error results are good.<br>
+We find the quality feature can drive the cluster result since record 13 should be allocated to cluster zero. The cluster result for record 14 also points to this possible behaviour.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Hierarchical cluster results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">0</span><span class="token punctuation">]</span>
+Ground truth clustering results<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">1</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">0</span> <span class="token number">1</span><span class="token punctuation">]</span></code></pre></div>
+<p><img src="images/test_dataset_reconstruction_error_tripletloss_tailsuppressed_shuffle_1.png" alt="test_dataset_reconstruction_error_tripletloss_tailsuppressed_shuffle_1.png"></p>
+
+<h1 id="undocumented_tests">Undocumented Tests</h1>
+<p>We performed additional tests that we have not documented in this blog for readibility. We didn't research these in depth but tested its impact via straight implementation. None of these improved semantic representations.</p>
+<ul>
+<li>Remove model output embeddings normalization before the loss calculation to capture magnitude</li>
+<li>Margin: 0.25 - 2 with dataloader shuffle disabled</li>
+<li>Train the model using different proportions of the reconstruction and semantic loss criterion. The loss schedules were stagged, front and backloaded to test the impact of semantic representation loss at different training stages. Example:</li>
+</ul>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">alpha <span class="token operator">=</span> <span class="token builtin">min</span><span class="token punctuation">(</span>epoch <span class="token operator">/</span> num_epochs<span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">)</span>
+loss <span class="token operator">=</span> <span class="token punctuation">(</span>alpha <span class="token operator">*</span> batch_triplet_loss <span class="token keyword">if</span> alpha<span class="token operator">></span><span class="token number">0.25</span> <span class="token keyword">else</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">-</span>alpha<span class="token punctuation">)</span> <span class="token operator">*</span> batch_aux_loss <span class="token keyword">if</span> alpha<span class="token operator">></span><span class="token number">0.25</span> <span class="token keyword">else</span> batch_aux_loss<span class="token punctuation">)</span></code></pre></div>
+<ul>
+<li>Early stopping results once the triplet loss reached ~zero</li>
+<li>Batch size 128, 246, 512, 1024 with dataloader shuffle disabled</li>
+<li>Dataloader shuffle enabled and disabled. Here we only show the better results of the two.</li>
+<li>Hard-mined triplet sampling scenario from both anchor-positive and anchor-negative distance distribution batches and select those pairs that are statistically meaningful. The approach was inspired on this <a href="https://wcxie.github.io/Weicheng-Xie/pdf/ICIP2019.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>paper</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li><a href="https://stats.stackexchange.com/questions/475655/in-training-a-triplet-network-i-first-have-a-solid-drop-in-loss-but-eventually" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>CircleLoss criterion</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> implementation in the current network architecture.</li>
+</ul>
+
+<h1 id="conclusion">Conclusion</h1>
+<p>We tested training models for learned feature representations with a feed-forward neural network. The objective was for these embeddings to serve as inputs to a machine learning algorithm that would solve entity resolution. Our hypothesis assumed that by generating embeddings of each entity in the representation space and that were sufficiently far apart based on similarity, this would help the ML algorithm create entity clusters.</p>
+<p>A model trained with the contrastive criterion does not generate meaningful learned entity representations which we measure by similarity. The extreme similarity results exhibited at inferrence by record-pairs leads us to believe that embeddings collapse into a small sub-space so the clustering result is binary instead of learning the subtleties of the data; by collapsing, the resulting embeddings are not very informative of the input. We see this result at inference on a distance matrix of all records. Thus the clustering algorithm cannot semantically classify classes correctly at inference when these are not provided as triplets.</p>
+<p>The triplet margin loss and its hard-mining variation approach perform well on reconstruction tasks but semantic representations can be biased for some features whereby the model places too much weight to a feature. Thus the clustering algorithm can fail to classify records correctly. Further research may yield interesting results by addressing this inbalance perhaps via attention mechanism heads for the entity features or by calibrating each features' weight on the combined concatinated embedding.</p>
+<p>The model trained with the triplet margin loss criterion performs above the rest, and hard-mining doesn't stand above its vanilla implementation with these testing datasets.</p>
+<p>Given the methods and architecture changes considered, we deem the results inconclusive. A rethink of the network architecture would help to achieve meaningful semantic representations.</p>
+<p>We tested the network at inference with the triplet margin loss and hard-mining triplet margin loss criterions and it successfully clustered 10 records in 2 groups. However the model seems to place too much weight on certain features leading to incorrect edge classifications for the testing enhanced dataset.</p>
+<p>The network can be tweaked to address these biases. However we are more inclined to attribute the missclassification to the model's inability to learn representations semantically with its current architecture for a tabular dataset.</p>
+<p>Feed-forward neural networks are generally not sensitive to rotation or <a href="https://mwarmuth.bitbucket.io/last/altsubmitted.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>are rotation-invariant</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> and learn based on spatial structure and geometry in the feature space which occurs through rotational transformations. However tabular data is heterogenous by nature, its features are often independent, sparse and lack spatial correlation; we observe that when rotating the network's weight matrices its impact to the data (e.g. mixing features such as quality and tension in a concatinated layer) destroys the semantic meaning of features in the representation space.</p>
+<p>Factoring these findings into a re-worked network architecture may get a network closer to par with machine learning models like <a href="https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>tree-based models that treat features independently</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+
+<h1 id="tech_stack">Tech Stack</h1>
+<p>Language: Python<br>
+Key Libraries: Pytorch, Sklearn, Torchmetrics, Matplotlib<br>
+Tested on Windows 11 system, 64GB RAM, GPU NVIDIA GeForce RTX 5080 16GB, NVIDIA GeForce RTX 3090 32GB, CPU 12th Gen Intel i9-12900K, 3400Mhz, 16 cores.</p>
+
+<h1 id="project_files">Project Files</h1>
+<p><a href="https://drive.google.com/drive/folders/1CYiQXjsmIHCD6p1EygXjxT_PfyEbM7jY?usp=sharing" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Model trained with Contrastive Loss criterion files</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://drive.google.com/drive/folders/1bdX2PRrb7hQgUusRZ4rI-QGVdzjp7_aJ?usp=sharing" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Model trained with Triplet Margin Loss criterion files</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://drive.google.com/drive/folders/14uziHgTVlKmjHD0agUIoLLrzq8jqbjnU?usp=sharing" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Model trained with Triplet Margin Loss criterion and hard-negative mining sampling triplets - files</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p>
+
+<h1 id="references">References</h1>
+<p><a href="https://www.v7labs.com/blog/triplet-loss" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Triplet Loss: Intro, Implementation, Use Cases</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://qdrant.tech/articles/triplet-loss/#" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Triplet Loss - Advanced Intro</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://arxiv.org/pdf/2003.02546" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Embedding Expansion: Augmentation in Embedding Space for Deep Metric Learning</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://wcxie.github.io/Weicheng-Xie/pdf/ICIP2019.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Outlier-suppressed triplet loss with adaptive class-aware margins for facial expression recognition</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://arxiv.org/html/2410.19745v1" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Adaptive Real-Time Multi-Loss Function Optimization Using Dynamic Memory Fusion Framework: A Case Study on Breast Cancer Segmentation</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://www.researchgate.net/publication/4246277_Dimensionality_Reduction_by_Learning_an_Invariant_Mapping" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Classic contrastive loss paper, Raia Hadsell, Sumit Chopra, Yann LeCun</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_Understanding_the_Behaviour_of_Contrastive_Loss_CVPR_2021_paper.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Understanding the Behaviour of Contrastive Loss</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+Triplet training <a href="https://stats.stackexchange.com/questions/475655/in-training-a-triplet-network-i-first-have-a-solid-drop-in-loss-but-eventually" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>considerations</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://www.mindee.com/blog/batch-normalization" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>The Danger of Batch Normalization in Deep Learning, by Charles Gaillard and Rémy Brossard</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://arxiv.org/abs/1503.03832" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>FaceNet: A Unified Embedding for Face Recognition and Clustering</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://arxiv.org/pdf/2305.16536" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Which Features are Learnt by Contrastive Learning?<br>
+On the Role of Simplicity Bias in Class Collapse and Feature Suppression</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://mwarmuth.bitbucket.io/last/altsubmitted.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>The downside of rotation invariance in neural net training</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://artificialintelligencemadesimple.substack.com/p/why-tree-based-models-beat-deep-learning" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Why Tree-Based Models Beat Deep Learning on Tabular Data</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br>
+<a href="https://papers.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Why do tree-based models still outperform deep learning on typical tabular data?</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p>
+
+<br>
+© 2025 Sergio Solorzano Gimenez. This work is licensed under Creative Commons Attribution 4.0 International License (CC BY 4.0). 
+<p>This is a preprint version. Cite as: Solorzano Gimenez, S. (2025). Entity Resolution: Learned Representations of Tabular Data with a Classic Neural Network. [Preprint]. ReadyTensor. The content has not undergone peer review and is subject to change. Zenodo <strong><a href="https://zenodo.org/records/15611743" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>10.5281/zenodo.15611742</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></strong></p>
+<p>Keywords: entity resolution, deduplication, linkage, neural networks, deep learning, triplet loss, learned embeddings, machine learning, hierarchical clustering, tabular data</p>
+</div>
+</article>
+<aside class="sidebar" aria-label="Contents and archive record">
+<div class="aside-inner">
+<nav class="toc" aria-labelledby="toc-title"><h2 class="side-title" id="toc-title">Table of contents</h2><ol class="toc-list"><li class="lvl-1"><a href="#introduction" title="Introduction">Introduction</a></li><li class="lvl-1"><a href="#methodology" title="Methodology">Methodology</a></li><li class="lvl-1"><a href="#training_and_evaluation_datasets" title="Training and Evaluation Datasets">Training and Evaluation Datasets</a></li><li class="lvl-2"><a href="#feature_engineering" title="Feature Engineering:">Feature Engineering:</a></li><li class="lvl-2"><a href="#data_rules_used_to_generate_positive_and_negative_triplet_samples" title="Data rules used to generate positive and negative triplet samples:">Data rules used to generate positive and negative triplet samples:</a></li><li class="lvl-2"><a href="#test_dataset" title="Test dataset">Test dataset</a></li><li class="lvl-2"><a href="#enhanced_test_dataset" title="Enhanced Test dataset">Enhanced Test dataset</a></li><li class="lvl-2"><a href="#training_and_evaluation_datasets_distributions" title="Training and Evaluation Datasets distributions">Training and Evaluation Datasets distributions</a></li><li class="lvl-3"><a href="#original_training_and_evaluation_data_distributions" title="Original Training and Evaluation Data Distributions:">Original Training and Evaluation Data Distributions:</a></li><li class="lvl-3"><a href="#transformed_training_data_distributions" title="Transformed Training Data Distributions:">Transformed Training Data Distributions:</a></li><li class="lvl-3"><a href="#transformed_evaluation_data_distributions" title="Transformed Evaluation Data Distributions:">Transformed Evaluation Data Distributions:</a></li><li class="lvl-3"><a href="#transformed_comparison_of_training_and_evaluation_data_distributions" title="Transformed Comparison of Training and Evaluation Data Distributions:">Transformed Comparison of Training and Evaluation Data Distributions:</a></li><li class="lvl-2"><a href="#encoder" title="Encoder">Encoder</a></li><li class="lvl-3"><a href="#loss_criterion" title="Loss Criterion">Loss Criterion</a></li><li class="lvl-3"><a href="#model_summary_and_layer_architecture" title="Model Summary and Layer Architecture">Model Summary and Layer Architecture</a></li><li class="lvl-3"><a href="#batch_size" title="Batch size">Batch size</a></li><li class="lvl-3"><a href="#scheduler_and_optimizer" title="Scheduler and Optimizer">Scheduler and Optimizer</a></li><li class="lvl-3"><a href="#normalization" title="Normalization">Normalization</a></li><li class="lvl-3"><a href="#regularization" title="Regularization">Regularization</a></li><li class="lvl-3"><a href="#activation_functions" title="Activation Functions">Activation Functions</a></li><li class="lvl-3"><a href="#similarity" title="Similarity">Similarity</a></li><li class="lvl-1"><a href="#experiments" title="Experiments">Experiments</a></li><li class="lvl-2"><a href="#experiment_1_contrastive_loss" title="Experiment 1: Contrastive Loss">Experiment 1: Contrastive Loss</a></li><li class="lvl-3"><a href="#encoder_layer_architecture_without_layer_normalization" title="Encoder Layer Architecture Without Layer Normalization">Encoder Layer Architecture Without Layer Normalization</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results" title="Hierarchical Clustering Results">Hierarchical Clustering Results</a></li><li class="lvl-3"><a href="#conclusions" title="Conclusions:">Conclusions:</a></li><li class="lvl-3"><a href="#experiment_1b_-_a_quick_detour_contrastive_loss_with_early_layer_normalization" title="Experiment 1.B - A Quick Detour: Contrastive Loss with Early Layer Normalization">Experiment 1.B - A Quick Detour: Contrastive Loss with Early Layer Normalization</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results_contrastive_approach_with_normalization" title="Hierarchical Clustering Results: Contrastive Approach With Normalization">Hierarchical Clustering Results: Contrastive Approach With Normalization</a></li><li class="lvl-2"><a href="#experiment_2_triplet_margin_loss" title="Experiment 2: Triplet Margin Loss">Experiment 2: Triplet Margin Loss</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results_for_the_model_trained_with_tripletmarginloss_criterion" title="Hierarchical Clustering Results for the model trained with TripletMarginLoss Criterion">Hierarchical Clustering Results for the model trained with TripletMarginLoss Criterion</a></li><li class="lvl-3"><a href="#network_tested_with_triplet_margin_loss_criterion_and_enhanced_test_dataset" title="Network Tested with Triplet Margin Loss criterion and Enhanced Test Dataset">Network Tested with Triplet Margin Loss criterion and Enhanced Test Dataset</a></li><li class="lvl-2"><a href="#experiment_3_network_trained_with_triplet_margin_loss_criterion_and_hard-mined_triplet_samples" title="Experiment 3: Network Trained with Triplet Margin Loss criterion And Hard-Mined Triplet samples">Experiment 3: Network Trained with Triplet Margin Loss criterion And Hard-Mined Triplet samples</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results-2" title="Hierarchical Clustering Results">Hierarchical Clustering Results</a></li><li class="lvl-3"><a href="#hierarchical_clustering_results_using_the_enhanced_test_dataset" title="Hierarchical Clustering Results using the Enhanced Test Dataset">Hierarchical Clustering Results using the Enhanced Test Dataset</a></li><li class="lvl-1"><a href="#undocumented_tests" title="Undocumented Tests">Undocumented Tests</a></li><li class="lvl-1"><a href="#conclusion" title="Conclusion">Conclusion</a></li><li class="lvl-1"><a href="#tech_stack" title="Tech Stack">Tech Stack</a></li><li class="lvl-1"><a href="#project_files" title="Project Files">Project Files</a></li><li class="lvl-1"><a href="#references" title="References">References</a></li></ol></nav>
+<section class="resources" aria-labelledby="res-0"><h2 class="side-title" id="res-0">Code</h2><ul><li><a class="lnk ext" href="https://drive.google.com/file/d/1LR7428EcQuVHw04b8MaTrZwj1G8iHabJ/view?usp=sharing" target="_blank" rel="noopener noreferrer"><span>Model trained with Contrastive Loss Margin Criterion</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li><li><a class="lnk ext" href="https://drive.google.com/file/d/1ju7FQ6Vi8B9yyxMc0ZGiSFYGohXKkhhB/view?usp=sharing" target="_blank" rel="noopener noreferrer"><span>Model trained with Triplet Loss Margin Criterion</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li><li><a class="lnk ext" href="https://drive.google.com/file/d/1QJVgmT1xWAdWKDAa66OBYAqaMWq2X5fm/view?usp=sharing" target="_blank" rel="noopener noreferrer"><span>Model trained with Triplet Margin Loss criterion Criterion and Hard-negative mining</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li></ul></section>
+<section class="resources" aria-labelledby="res-1"><h2 class="side-title" id="res-1">Datasets</h2><ul><li><a class="lnk ext" href="https://drive.google.com/drive/folders/1DPOzgqo5A86pMh3QpcatOxESyAVEfN6h?usp=sharing" target="_blank" rel="noopener noreferrer"><span>train_eval_test_datasets</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li></ul></section><p class="note side-note">Code and dataset entries are external links listed on the Ready Tensor page; their content is not stored in this archive.</p>
+<section class="archive-info" aria-labelledby="arch-title">
+<h2 class="side-title" id="arch-title">Archive record</h2>
+<dl>
+<dt>Original URL</dt><dd><a class="lnk ext" href="https://app.readytensor.ai/publications/entity-resolution-learned-representations-of-tabular-data-with-classic-neural-networks-MtUrsAPP6Mdt" target="_blank" rel="noopener noreferrer"><span>app.readytensor.ai/publications/entity-resolution-learned-representations-of-tabular-data-with-classic-neural-networks-MtUrsAPP6Mdt</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br><span class="note">Ready Tensor goes offline on 30 December 2026.</span></dd>
+<dt>Authors</dt><dd>Sergio Solorzano</dd>
+<dt>Published</dt><dd>May 16, 2025 (2025-05-16T06:26:13Z)</dd>
+<dt>Licence label on the Ready Tensor page</dt><dd>MIT License</dd>
+<dt>Licence statement in the article</dt><dd><blockquote>© 2025 Sergio Solorzano Gimenez. This work is licensed under Creative Commons Attribution 4.0 International License (CC BY 4.0).</blockquote><span class="note">Source: article text, final section (original.md line 493). The archive records both statements and does not reconcile them.</span></dd>
+<dt>DOI</dt><dd>Preprint (Zenodo): <a class="lnk ext" href="https://doi.org/10.5281/zenodo.15611742" target="_blank" rel="noopener noreferrer"><span>10.5281/zenodo.15611742</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br><span class="note">concept DOI given in the article; the article links it to the version record https://zenodo.org/records/15611743 (10.5281/zenodo.15611743). Zenodo lists the licence as CC BY 4.0.</span></dd>
+<dt>Citation (from the article)</dt><dd>This is a preprint version. Cite as: Solorzano Gimenez, S. (2025). Entity Resolution: Learned Representations of Tabular Data with a Classic Neural Network. [Preprint]. ReadyTensor. The content has not undergone peer review and is subject to change. Zenodo 10.5281/zenodo.15611742</dd>
+<dt>Project links (from the article)</dt><dd><a class="lnk ext" href="https://github.com/sergiosolorzano/entity_resolution/tree/main/siameselike_encoder" target="_blank" rel="noopener noreferrer"><span>Code repository (GitHub)</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></dd>
+<dt>Reads</dt><dd>29, as displayed on 19 December 2026</dd>
+<dt>Archived</dt><dd>19 December 2026</dd>
+<dt>Files</dt><dd><a href="publication.pdf">publication.pdf</a> · <a href="original.md">original.md</a> · <a href="README.md">README.md</a> · <span class="note">images/ folder: 80 image files shown in the article</span></dd>
+</dl>
+</section>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<footer class="archive-footer">
+<div class="archive-footer-inner">
+<a class="back-link" href="../index.html">‹ Back to archive</a>
+<span>Archived from Ready Tensor on 19 December 2026. Article text, figures and code belong to the authors.</span>
+</div>
+</footer>
+</body>
+</html>

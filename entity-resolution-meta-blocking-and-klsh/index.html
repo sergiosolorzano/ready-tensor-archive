@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity Resolution: Meta-Blocking and KLSH | Ready Tensor Archive</title>
+<meta name="description" content="Archived copy of the Ready Tensor publication &quot;Entity Resolution: Meta-Blocking and KLSH&quot; by Sergio Solorzano, published May 13, 2025.">
+<meta name="author" content="Sergio Solorzano">
+<link rel="stylesheet" href="../assets/archive.css">
+</head>
+<body>
+<div class="layout">
+<nav class="pub-nav" aria-label="Archive navigation"><a class="lnk back-link" href="../index.html"><svg class="chev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"></path></svg><span>Back to archive</span></a></nav>
+<main>
+<header class="pub-header">
+<div class="pub-meta"><span>May 13, 2025</span><span class="dot" aria-hidden="true">●</span><span>49 reads</span><span class="dot" aria-hidden="true">●</span><span>MIT License</span></div>
+<h1 class="pub-title">Entity Resolution: Meta-Blocking and KLSH</h1>
+<ul class="pub-tags" aria-label="Tags"><li>deduplication</li><li>entity_resolution</li><li>klsh</li><li>kmeans</li><li>machine_learning</li></ul>
+<ul class="pub-authors" aria-label="Authors"><li>Sergio Solorzano</li></ul>
+</header>
+<ul class="pub-toolbar" aria-label="Archived files for this publication">
+<li><a href="publication.pdf">PDF</a></li>
+<li><a href="README.md">README.md</a></li>
+<li><a href="original.md">original.md</a></li>
+<li><a href="#arch-title">Archive record</a></li>
+</ul>
+<div class="page-container">
+<article class="content">
+<details class="toc-mobile"><summary>Table of contents</summary><ol class="toc-list"><li class="lvl-1"><a href="#introduction" title="Introduction">Introduction</a></li><li class="lvl-1"><a href="#dataset" title="Dataset">Dataset</a></li><li class="lvl-1"><a href="#methodology" title="Methodology">Methodology</a></li><li class="lvl-2"><a href="#ground_truth_results" title="Ground Truth results:">Ground Truth results:</a></li><li class="lvl-2"><a href="#methodology_steps" title="Methodology Steps">Methodology Steps</a></li><li class="lvl-3"><a href="#step_1_-_meta-blocking_and_graphs" title="Step 1 - Meta-Blocking and Graphs">Step 1 - Meta-Blocking and Graphs</a></li><li class="lvl-4"><a href="#block_generation" title="Block Generation">Block Generation</a></li><li class="lvl-4"><a href="#graph_components" title="Graph Components">Graph Components</a></li><li class="lvl-4"><a href="#pruned_components" title="Pruned Components">Pruned Components</a></li><li class="lvl-3"><a href="#step_2_-_kmeans_locality_sensitive_hashing_klsh" title="Step 2 - Kmeans Locality Sensitive Hashing (KLSH)">Step 2 - Kmeans Locality Sensitive Hashing (KLSH)</a></li><li class="lvl-4"><a href="#feature_transformation" title="Feature Transformation">Feature Transformation</a></li><li class="lvl-4"><a href="#weight_relative_importance_of_different_features" title="Weight relative importance of different features:">Weight relative importance of different features:</a></li><li class="lvl-4"><a href="#kmeans_fitting_we_cluster_records_using_a_k-means_algorithm_with_an_adjustable_k_parameter" title="KMeans fitting: We cluster records using a k-means algorithm with an adjustable k parameter.">KMeans fitting: We cluster records using a k-means algorithm with an adjustable k parameter.</a></li><li class="lvl-4"><a href="#k-means_clustering_transformed_feature_data" title="K-means clustering: Transformed Feature Data">K-means clustering: Transformed Feature Data</a></li><li class="lvl-3"><a href="#step_3_-_k-means_clustering_weighting_transformed_feature_data" title="Step 3 - K-means clustering: Weighting Transformed Feature Data">Step 3 - K-means clustering: Weighting Transformed Feature Data</a></li><li class="lvl-3"><a href="#step_4_-_cosine_similarity_overlay_to_klsh_results" title="Step 4 - Cosine Similarity Overlay to KLSH results">Step 4 - Cosine Similarity Overlay to KLSH results</a></li><li class="lvl-4"><a href="#results" title="Results">Results</a></li><li class="lvl-2"><a href="#conclusion_and_discussion" title="Conclusion and Discussion">Conclusion and Discussion</a></li><li class="lvl-2"><a href="#further_research" title="Further Research">Further Research</a></li><li class="lvl-1"><a href="#references" title="References">References</a></li></ol></details>
+<div class="markdown">
+<p><img src="images/graph_tree.png" alt="graph_tree.png"></p>
+<h1 id="introduction">Introduction</h1>
+<p>As part of our documented experiments with methods for entity resolution tasks (see our publication <a href="../entity-resolution-learned-representations/index.html" class="lnk internal"><span>"Entity Resolution: Learned Representations of Tabular Data with Classic Neural Networks"</span></a>) this project attempts to solve an entity resolution problem based on blocking rules and a KMeans clustering algorithm.</p>
+<p>The project is an experimental prototype for research and does not address full error handling or production standards, and it's rather a setup for quick prototyping.</p>
+<p>The proposed approach has three sequential stages. Firstly the generation of a hierarchical graph for records in blocks, followed by the generation of a record relationship graph with components; finally we cluster the records for each component using a K-Means algorithm, an approach we refer herein as KLSH.</p>
+<ul>
+<li>
+<p><strong>Hierarchical graph:</strong> We build a hierarchical directed graph where each level corresponds to blocks generated from a blocking rule/s.</p>
+<ul>
+<li>Each block in a graph level groups co-occurring records in blocks based on a rule. Hierarchical rules applied to blocks yield children blocks at deeper graph levels.</li>
+</ul>
+</li>
+<li>
+<p><strong>Record Relationship graph:</strong> Two records in a block is referred as that they co-occur and this relationship is represented as an edge between these two records. We graph co-ocurrence and edges in a record relationship graph where we refer to records as nodes.</p>
+<ul>
+<li>In this record relationship graph, components are formed when a group of nodes are all connected to each other, either directly, or indirectly through other nodes.</li>
+<li>We increase the count of a node edge, referred as an edge weight, for each co-ocurrence. This weight metric signals the strenth of a relationship between records.</li>
+<li>We prune components according to a threshold number of edge count between nodes.</li>
+</ul>
+</li>
+</ul>
+<p>The generation of clustering components reduces all dataset record comparisons which is an O(n<mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: 0;" xmlns="http://www.w3.org/2000/svg" width="0.988ex" height="1.887ex" role="img" focusable="false" viewBox="0 -833.9 436.6 833.9" aria-label="^2"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msup"><g data-mml-node="mi"></g><g data-mml-node="mn" transform="translate(33,363) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g></svg></mjx-container>) to O(n) thus reducing the computational requirements for downstream processing since we would only be comparing records within components; the approach helps us present a reasonable scalable solution.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">Assuming <span class="token number">1000</span> records<span class="token punctuation">,</span> <span class="token keyword">from</span> n<span class="token operator">*</span><span class="token punctuation">(</span>n<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token operator">/</span><span class="token number">2</span> <span class="token operator">=</span> <span class="token number">1000</span><span class="token operator">*</span><span class="token number">999</span><span class="token operator">/</span><span class="token number">2</span> <span class="token operator">=</span> <span class="token number">499</span><span class="token punctuation">,</span><span class="token number">500</span> comparisons without blocking
+to
+assuming <span class="token number">100</span> components evenly split <span class="token keyword">with</span> <span class="token number">10</span> records each<span class="token punctuation">,</span> <span class="token number">10</span><span class="token operator">*</span><span class="token number">9</span><span class="token operator">/</span><span class="token number">2</span><span class="token operator">=</span><span class="token number">45</span> comparisons per component
+<span class="token number">45</span> <span class="token operator">*</span> <span class="token number">100</span> components <span class="token operator">=</span> <span class="token number">4500</span>
+
+<span class="token operator">==</span> That's over 110x reduction <span class="token keyword">in</span> comparisons <span class="token operator">==</span></code></pre></div>
+<ul>
+<li><strong>KLSH:</strong> This work builds upon the methodology proposed by Steorts, Rebecca C., Anshumali Shrivastava “Probabilistic Blocking with An Application to the Syrian Conflict” October 2018 <a href="https://arxiv.org/pdf/1810.05497" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>1</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>. Component records are broken down into clusters applying a K-Means algorithm, the approach of which is referred herein from this research as KLSH.
+<ul>
+<li>K-means is helpful in that it can place records that are similar in the same bucket or cluster but apart from those that are different; the approach treats each cluster as a bucket mimicking LSH though it doesn't use hashing.</li>
+<li>We apply and optimize record feature weights via Bayesian Optimization and transform these features which are inputs to Kmeans to calculate the square ecludian distances to centroids and cluster records.</li>
+</ul>
+</li>
+</ul>
+<p>We conclude the results are encouraging and we identify multiple further research opportunities to improve our results.</p>
+<p>The code for this repo is available in the <a href="https://github.com/sergiosolorzano/entity_resolution/tree/main/block_klsh" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Github repo</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>.</p>
+<p><a href="https://deepwiki.com/sergiosolorzano/entity_resolution/3-block-klsh-system" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Visit here this project's github code repo DeepWiki Page</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> structured AI-generated documentation of the code repo.<br>
+<a href="https://deepwiki.com/sergiosolorzano/entity_resolution/3-block-klsh-system" class="lnk ext" target="_blank" rel="noopener noreferrer"><span><img src="images/DeepWiki-sergiosolorzano_entity__resolution-blue.svg" alt="DeepWiki"></span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p>
+<p>Short video with code execution:</p>
+<div class="external-embed" role="note" data-embed="youtube" data-video-id="xp78pBUlAHU"><div class="external-embed-inner"><p class="external-embed-label">External YouTube video – not stored in this archive; it needs an internet connection.</p><p class="external-embed-link"><a href="https://www.youtube.com/watch?v=xp78pBUlAHU" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>“Meta Block Generation and Component Clustering”</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></p><p class="external-embed-by">Sergio Solorzano · youtube.com/watch?v=xp78pBUlAHU · embedded on the Ready Tensor page at this position</p></div></div>
+
+<h1 id="dataset">Dataset</h1>
+<p>We generate an imaginary dataset by creating different brands of pianos and selecting features that require normalization with different methods, including numeric, dates and ordinal and boolean categorical. he piano model names are purposefully omitted in the dataset to test record linkage within brands for different models without the model name feature.</p>
+<p>Typos for the features of the dataset have been added to challenge the approach.</p>
+<p>We then compare the resulting entity component clusters to the expected results when we created the dataset.</p>
+<p>The dataset is small and holds twenty records and it is sufficient for an initial indication of the potential of this approach.</p>
+<p>Sample Dataset:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Name</th>
+<th>Tension_Adj</th>
+<th>Tension</th>
+<th>Resonance</th>
+<th>Longevity</th>
+<th>Quality</th>
+<th>Amt_Sold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Apollo</td>
+<td>1</td>
+<td>3.051514</td>
+<td>110.993063</td>
+<td>13/04/2028</td>
+<td>0</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Apolo</td>
+<td>1</td>
+<td>3.5</td>
+<td>108.5</td>
+<td>13/03/2028</td>
+<td>1</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Apo</td>
+<td>1</td>
+<td>3.051514</td>
+<td>109.25</td>
+<td>13/04/2028</td>
+<td>0</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Apol</td>
+<td>1</td>
+<td>3.05</td>
+<td>11.09</td>
+<td>13/04/2029</td>
+<td>0</td>
+<td>4000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Apollo</td>
+<td>1</td>
+<td>3.5</td>
+<td>109.75</td>
+<td>03/04/2028</td>
+<td>0</td>
+<td>4500</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Apollorium</td>
+<td>0</td>
+<td>6.25</td>
+<td>92</td>
+<td>24/08/2033</td>
+<td>1</td>
+<td>2500</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Apollo</td>
+<td>0</td>
+<td>2.627367</td>
+<td>96.071012</td>
+<td>24/09/2025</td>
+<td>1</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Apollo</td>
+<td>0</td>
+<td>2.627367</td>
+<td>99</td>
+<td>02/08/2025</td>
+<td>1</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Apollo</td>
+<td>0</td>
+<td>2.327367</td>
+<td>95</td>
+<td>24/08/2025</td>
+<td>1</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Apollo</td>
+<td>0</td>
+<td>2.6</td>
+<td>95.5</td>
+<td>24/08/2025</td>
+<td>1</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>10</td>
+<td>August FÖrster</td>
+<td>0</td>
+<td>11.670953</td>
+<td>119.348834</td>
+<td>09/12/2030</td>
+<td>3</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>11</td>
+<td>August Forster</td>
+<td>1</td>
+<td>11.6</td>
+<td>117</td>
+<td>08/12/2030</td>
+<td>3</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>12</td>
+<td>August F</td>
+<td>1</td>
+<td>116</td>
+<td>118</td>
+<td>09/11/2030</td>
+<td>3</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>13</td>
+<td>August FÖrster</td>
+<td>0</td>
+<td>1.6</td>
+<td>119</td>
+<td>08/11/2030</td>
+<td>2</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>14</td>
+<td>August Forster</td>
+<td>0</td>
+<td>6</td>
+<td>105.75</td>
+<td>03/11/2025</td>
+<td>3</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Agust FÖrster</td>
+<td>0</td>
+<td>12.670953</td>
+<td>121</td>
+<td>09/12/2029</td>
+<td>3</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Baldwin</td>
+<td>1</td>
+<td>0.386124</td>
+<td>116.575368</td>
+<td>11/08/2026</td>
+<td>8</td>
+<td>15000</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Baldwin</td>
+<td>1</td>
+<td>1.386124</td>
+<td>115</td>
+<td>09/08/2026</td>
+<td>7</td>
+<td>15000</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Baldwin</td>
+<td>1</td>
+<td>0.3</td>
+<td>116.1</td>
+<td>10/07/2026</td>
+<td>8</td>
+<td>5000</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Baldwin</td>
+<td>1</td>
+<td>1.3</td>
+<td>117</td>
+<td>10/08/2025</td>
+<td>8</td>
+<td>50000</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Baldwin</td>
+<td>1</td>
+<td>1.3</td>
+<td>116.575368</td>
+<td>11/08/2026</td>
+<td>6</td>
+<td>500</td>
+</tr>
+</tbody>
+</table></div>
+
+<h1 id="methodology">Methodology</h1>
+<p>We create a dataset where record features have multiple typos and differences. This helps us assess the robustness of the clustering approach.</p>
+<h2 id="ground_truth_results">Ground Truth results:</h2>
+<p>We classify ground truth for records in each component.<br>
+Our complete labelled piano dataset contains 3 brands (Apollo, August Förster, Baldwin) and 2 unclassified records that may therefore be a different brand.<br>
+Moreover, the dataset contains 4 models identified for each brand (2 models of Apollo, 1 August Förster, 1 Baldwin), and the 2 unclassified models mentioned above.</p>
+<p>Viewed in a graph, we find the following subsets of a graph, referred herein as components:</p>
+<ul>
+<li>Component 0 (see dataset rows related to brand name Apollo):<br>
+This component hosts records of 2 models of the same brand (Apollo). We note that we deem as ground truth record 3 an Apollo model that contains above average typos.<br>
+A third model, coined herein as a singleton, is also grouped within this component (record 5). By singleton we mean a graph node without any edges so that its features do not closely match those of any other record from the same brand. Thus this record may be a different brand and model.</li>
+</ul>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">ground_truth_pairs_component_0 <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                        <span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+singleton <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span></code></pre></div>
+<ul>
+<li>Component 1 (see dataset rows related to brand name August Förster):<br>
+This component hosts records of 1 model of the same brand (August Förster).<br>
+A second model represented as a singleton is also grouped within this component (record 14). Thus this record may be a different brand and model.</li>
+</ul>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">ground_truth_pairs_component_1 <span class="token operator">=</span> true_pairs_component_1 <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+singleton <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span></code></pre></div>
+<ul>
+<li>Component 2 (see dataset rows related to brand name Baldwin):<br>
+All records in this component are grouped together for the same brand and model.</li>
+</ul>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">ground_truth_pairs_component_2 <span class="token operator">=</span> true_pairs_component_1 <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">(</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">17</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">17</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">17</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">17</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">19</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+singleton <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token punctuation">]</span></code></pre></div>
+
+<h2 id="methodology_steps">Methodology Steps</h2>
+<h3 id="step_1_-_meta-blocking_and_graphs">Step 1 - Meta-Blocking and Graphs</h3>
+<h4 id="block_generation">Block Generation</h4>
+<p>We create blocks with a lenient phonetic rule applied to the dataset's piano model names. Records are clustered in the blocks where they match any of the rules - the first char, first two char, the first three char, last three char or has all consonants.</p>
+<p>Rules are easily extendable and can be arranged to generate blocks in a hierarchical or flat order. For example, we can block feature <em>name</em> at the first graph hierarchical level for the rule <i>phonetic_combination </i> which generates flat blocks for multiple sub-rules ("first_char", "first_two_char", "first_three_char", "last_three_char", "consonants"), and generate the second level graph blocks from the first for feature <em>date</em> for a temporal sliding_window rule.</p>
+<p>Blocking rules can easily be extended to experiment with new business rules, adopt new ones or facotr in edge cases:</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"rules"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"phonetic_combination"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"text"</span><span class="token punctuation">,</span>
+      <span class="token property">"params"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+        <span class="token property">"algorithms"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+          <span class="token string">"first_char"</span><span class="token punctuation">,</span> <span class="token string">"first_two_char"</span><span class="token punctuation">,</span> <span class="token string">"first_three_char"</span><span class="token punctuation">,</span> <span class="token string">"last_three_char"</span><span class="token punctuation">,</span> <span class="token string">"consonants"</span>
+        <span class="token punctuation">]</span>
+      <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      <span class="token property">"default"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+      <span class="token property">"description"</span><span class="token operator">:</span> <span class="token string">"multi-method name blocking"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"sliding_window"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+            <span class="token property">"type"</span><span class="token operator">:</span> <span class="token string">"temporal"</span><span class="token punctuation">,</span>
+            <span class="token property">"params"</span><span class="token operator">:</span> <span class="token punctuation">{</span><span class="token property">"window_days"</span><span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+            <span class="token property">"default"</span><span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+            <span class="token property">"description"</span><span class="token operator">:</span> <span class="token string">"7-day sliding window blocks"</span>
+        <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span></code></pre></div>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python"><span class="token keyword">def</span> <span class="token function">_phonetic_combination</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> feature_series<span class="token punctuation">:</span> pd<span class="token punctuation">.</span>Series<span class="token punctuation">,</span> method_params<span class="token punctuation">:</span><span class="token builtin">dict</span><span class="token punctuation">,</span> feature_name<span class="token punctuation">:</span><span class="token builtin">str</span><span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">></span> pd<span class="token punctuation">.</span>Series<span class="token punctuation">:</span>
+        
+        <span class="token keyword">def</span> <span class="token function">encode_combo</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">:</span>
+            key_list <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+            <span class="token keyword">if</span> <span class="token string">"first_char"</span> <span class="token keyword">in</span> method_params<span class="token punctuation">[</span><span class="token string">"algorithms"</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+                key_list<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token builtin">str</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">.</span>lower<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">:</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+            <span class="token keyword">if</span> <span class="token string">"first_two_char"</span> <span class="token keyword">in</span> method_params<span class="token punctuation">[</span><span class="token string">"algorithms"</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+                key_list<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token builtin">str</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">.</span>lower<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">:</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+            
+            <span class="token keyword">if</span> <span class="token string">"first_three_char"</span> <span class="token keyword">in</span> method_params<span class="token punctuation">[</span><span class="token string">"algorithms"</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+                key_list<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token builtin">str</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">.</span>lower<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">:</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+            <span class="token keyword">if</span> <span class="token string">"last_three_char"</span> <span class="token keyword">in</span> method_params<span class="token punctuation">[</span><span class="token string">"algorithms"</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+                key_list<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token builtin">str</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">.</span>lower<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">:</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+            <span class="token keyword">if</span> <span class="token string">"consonants"</span> <span class="token keyword">in</span> method_params<span class="token punctuation">[</span><span class="token string">"algorithms"</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+                key_list<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token string">''</span><span class="token punctuation">.</span>join<span class="token punctuation">(</span><span class="token punctuation">[</span>c <span class="token keyword">for</span> c <span class="token keyword">in</span> <span class="token builtin">str</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">.</span>lower<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">if</span> c<span class="token punctuation">.</span>isalpha<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">and</span> c <span class="token keyword">not</span> <span class="token keyword">in</span> <span class="token string">'aeiou'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+            
+            <span class="token keyword">return</span> key_list
+        
+        <span class="token keyword">return</span> feature_series<span class="token punctuation">.</span><span class="token builtin">apply</span><span class="token punctuation">(</span>encode_combo<span class="token punctuation">)</span></code></pre></div>
+<p>This is an example of a block that is created from the first three letters of a brand name:</p>
+<pre class="code-plain"><code>Block Key initial_block-name_phonetic_combination:ap
+        Block Hierarchy Level: 1
+        Block Feature: name
+        Block Parent Key: initial_block
+        Block Key: initial_block-name_phonetic_combination:ap
+        Leaf Key: phonetic_combination:ap
+        Block Rule: phonetic_combination
+        Block Record Indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+</code></pre>
+<p>This tree graph shows the blocks in a graph where each record lands:</p>
+<p><img src="images/graph_tree.png" alt="graph_tree.png"></p>
+<p>We will not use this graph in this experiment, but as an example, this is how a two level graph with a second rule may look like. Due to the multiple blocks involved, these are visually a bit mushed together in the snapshot:</p>
+<p><img src="images/sample_twolevel_graph_tree.png" alt="sample_twolevel_graph_tree.png"></p>
+
+<h4 id="graph_components">Graph Components</h4>
+<p>Two records in a block (e.g. as per a blocking rule, they both have the first three letters in the name) is referred as that they co-occur. If records match on multiple rules they'll co-ocur on multiple blocks. Therefore records can have multiple connections to other records as they co-ocur in multiple blocks.</p>
+<p>We represent record blocking relationships in a second graph we coin record relationsihp graph. Here each record is a node and each co-ocurrence between records represents an edge between the records. In this record relationship graph, components are formed when a group of nodes are all connected to each other, either directly, or indirectly through other nodes.</p>
+<p>We track block provenance so that each time two records co-occur in the same block, their edge weight increases by 1. This weight metric signals the strength of a relationship between records. Records whose edge weight is above a certain threshold form a graph component.</p>
+<p>Similarly, experimenting with blocking rules can help avoid co-ocurrence on different brand names (e.g. Apollo and Baldwin), so that each name creates their own graph component. The numbers on the edge shown below tells us how many times records co-ocur in the graph.</p>
+<p><img src="images/preprun_components_graph.png" alt="preprun_components_graph.png"></p>
+<h4 id="pruned_components">Pruned Components</h4>
+<p>We can make the assumption that two records that co-occur in exactly one block throughout the graph is not sufficient to signal that they are closely related and belong to the same component. In this project, we set the number of required edges to be >=2 for records to be part of the same component.</p>
+<p><img src="images/Pruned_components_graph.png" alt="Pruned_components_graph.png"></p>
+<p>The resulting components from re-arranging nodes according to the number of node edge connections or weights produces a component for all Apollo brand records and its variations. Two further components are generated for piano models of the brands August Forster and Baldwin.</p>
+<p>At this point however, the certainty that these records belong to a brand or are instances of the same model is limited to discrete blocking rules and an edge count threshold. An algorithmic approach that leverages all record features will enable us to cluster records with some desired level of certainty. Fortunately, also at this point the placement of records in components reduces the comparison space from O(n<mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: 0;" xmlns="http://www.w3.org/2000/svg" width="0.988ex" height="1.887ex" role="img" focusable="false" viewBox="0 -833.9 436.6 833.9" aria-label="^2"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msup"><g data-mml-node="mi"></g><g data-mml-node="mn" transform="translate(33,363) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g></svg></mjx-container>) to O(n), meaning a more limited number of record pairs that we need to evaluate whilst maintaining a high recall to capture all true matches and precision to avoid false matches; domain input can help stear the algorithm to target either recall or precision.</p>
+<p>Additional rules can be added to block further, but its discrete approach risks overfitting. Here, there may be <strong>scope for further research</strong> that may yield interesting results by selecting blocking rules, their hierarchical order and alter rule values (e.g. number of bins, sampling such as np.linspace, np.logspace, etc) with bayesian optimization.</p>
+
+<h3 id="step_2_-_kmeans_locality_sensitive_hashing_klsh">Step 2 - Kmeans Locality Sensitive Hashing (KLSH)</h3>
+<p>Recap: We initially broke out records into components by taking a blocking approach that operates in discrete space and by generating sparse blocks. We do not block further at the risk of overfitting.</p>
+<p>Instead, for each component, we generate dense clusters using the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>k-means algorithm</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> which operates on transformed numerical features in continuous space. This approach enables us to map similar items to the same bucket based on minimizing the distance to initially randomly initialized cluster centroids:</p>
+<h4 id="feature_transformation">Feature Transformation</h4>
+<p>We create a multi-dimensional feature representation by transforming each feature into numerical vectors and constructing a single feature array:</p>
+<ul>
+<li>Numeric (features tension, resonance, amount_sold): we generate 1d scaled feature values by fitting these to a standard scaler</li>
+<li>Boolean nominal category (feature tension_adj): we generated 2d embeddings of its value by encoding it to a point on the unit quarter circle: 0 → (1.0, 0.0) and 1 → (0.0, 1.0)</li>
+<li>Ordinal category (features quality): we generated 2d continuous embeddings of its values by encoding these to a point on a quarter circle where the angle increases linearly from 0 to π/2 as the ordinal value increases. We note we did not test one hot encoding as we were curious to test the results from this approach.</li>
+<li>Dates (longevity): we encode temporal information into a continuous numerical feature by mapping the fraction of time passed from 1/1/2015 to an angle in the quarter-circle. This helps us retain a distance measure for each record feature's value and it's more adaptable to scale it by a feature weight.</li>
+</ul>
+<h4 id="weight_relative_importance_of_different_features">Weight relative importance of different features:</h4>
+<p>We manually weight each resulting transformed feature vector to better fit the KLSH clustering results to our dataset's ground truth. At a later stage in our project, these weights are optimized with bayesian optimization.</p>
+<h4 id="kmeans_fitting_we_cluster_records_using_a_k-means_algorithm_with_an_adjustable_k_parameter">KMeans fitting: We cluster records using a <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>k-means algorithm</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> with an adjustable k parameter.</h4>
+<p>The algorithm iteratively assigns each record in a component to its nearest centroid based on euclidean distance, recalculate the centroids using the means of all its assigned records and repeat this until we reach converge. This approach helps us group similar records to a cluster where we minimize the sum of squared distances between records and the centroid. Finally, we select the k cluster result output from the algorithm by considering F1, silhouette scores and the elbow method results.</p>
+<p>This approach results in a separation of piano models within components and therefore piano brands.</p>
+
+<p>The above mentioned method helps us group the Apollo records into the two separate entities.</p>
+<h4 id="k-means_clustering_transformed_feature_data">K-means clustering: Transformed Feature Data</h4>
+<p><strong>Let's analyze Component Zero</strong><br>
+We transform numeric data to be used by Kmeans for the first component with record indices {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}.</p>
+<p>We run K-means for K=10 clusters:</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python"><span class="token operator">==</span> Final Clusters<span class="token punctuation">:</span> <span class="token operator">==</span>
+k<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">4</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">5</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">6</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">7</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">8</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">9</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">10</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">}</span></code></pre></div>
+<p>A visual interpretation of the Elbow method suggests K=4; the <a href="https://kneed.readthedocs.io/en/stable/parameters.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>KneeLocator</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> library suggests K=1 or 4 (depending on omitting <i>curve</i> and <i>direction</i>)</p>
+<p><img src="images/klsh_elbow_component0.png" alt="klsh_elbow_component0.png"></p>
+<p>Sklearn's <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.silhouette_score.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Silhouette</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> method suggests K=4.</p>
+<p>Best F-1 suggests K=4.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>K</th>
+<th>F1</th>
+<th>Precision</th>
+<th>Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.524590</td>
+<td>0.355556</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.461538</td>
+<td>0.333333</td>
+<td>0.7500</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.750000</td>
+<td>0.750000</td>
+<td>0.7500</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.857143</td>
+<td>1.000000</td>
+<td>0.7500</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.720000</td>
+<td>1.000000</td>
+<td>0.5625</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.608696</td>
+<td>1.000000</td>
+<td>0.4375</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.400000</td>
+<td>1.000000</td>
+<td>0.2500</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.222222</td>
+<td>1.000000</td>
+<td>0.1250</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.117647</td>
+<td>1.000000</td>
+<td>0.0625</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.000000</td>
+<td>0.000000</td>
+<td>0.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thus, we choose the highest F-1 KMeans best result, k=4; the algorithm incorrectly classifies record 3 as a singleton:</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">k<span class="token operator">=</span><span class="token number">4</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">}</span></code></pre></div>
+<p><img src="images/klsh_entities_graph_k_4_comp_0.png" alt="klsh_entities_graph_k_4_comp_0.png"></p>
+
+<p>We run the equivalent unsupervised KMeans predictions for Component 1 and 2 with the following results:</p>
+<p><strong>Component 1:</strong></p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python"><span class="token operator">==</span> Final Clusters<span class="token punctuation">:</span> <span class="token operator">==</span>
+k<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">14</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">4</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">5</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">6</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">13</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+Singletons<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>K</th>
+<th style="text-align: right">F1</th>
+<th style="text-align: right">Precision</th>
+<th style="text-align: right">Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right">0.800000</td>
+<td style="text-align: right">0.666667</td>
+<td style="text-align: right">1.0000</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right">0.500000</td>
+<td style="text-align: right">0.666667</td>
+<td style="text-align: right">0.4000</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right">0.375000</td>
+<td style="text-align: right">0.500000</td>
+<td style="text-align: right">0.3000</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right">0.461538</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.3000</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right">0.181818</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.1000</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Elbow K is hard to tell, suggested <a href="https://kneed.readthedocs.io/en/stable/parameters.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>KneeLocator</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> K=1 or 4.<br>
+<img src="images/klsh_elbow_component1.png" alt="klsh_elbow_component1.png"></p>
+<p>Sklearn's <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.silhouette_score.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Silhouette</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> method suggests K=4.</p>
+<p>Best F-1 suggestion K=1.</p>
+<p>We choose the highest F-1 at K=1 as a possible best solution, which incorrectly classifies record 14.</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python">k<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">14</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">}</span></code></pre></div>
+
+<p><strong>Component 3:</strong></p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-python"><span class="token operator">==</span> Final Clusters<span class="token punctuation">:</span> <span class="token operator">==</span>
+k<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">17</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">4</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">19</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k<span class="token operator">=</span><span class="token number">5</span><span class="token punctuation">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">19</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token number">18</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+Singletons<span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>K</th>
+<th style="text-align: right">F1</th>
+<th style="text-align: right">Precision</th>
+<th style="text-align: right">Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">1.0000</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right">0.750000</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.6000</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right">0.461538</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.3000</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right">0.181818</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.1000</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Elbow K suggested by <a href="https://kneed.readthedocs.io/en/stable/parameters.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>KneeLocator</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> K=1 or 4; visually k=4.</p>
+<p><img src="images/klsh_elbow_component2.png" alt="klsh_elbow_component2.png"></p>
+<p>Sklearn's <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.silhouette_score.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Silhouette</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> method suggests K=4.</p>
+<p>Best F-1 suggestion K=1.</p>
+<p>We choose the highest F-1 at K=1 as a possible best solution, which correctly classifies all records.</p>
+<p>We conclude</p>
+<ul>
+<li>Component 0: Incorrectly classifies record 3 as a singleton.</li>
+<li>Component 1: Incorrectly groups record 14.</li>
+<li>Component 2: Correctly groups all records when choosing best F-1</li>
+</ul>
+
+<h3 id="step_3_-_k-means_clustering_weighting_transformed_feature_data">Step 3 - K-means clustering: Weighting Transformed Feature Data</h3>
+<p>We will now seek to improve classification.</p>
+<p>So far we have applied a uniform weight to all numeric features. Next, we explore custom weights for each feature using supervised Bayesian Optimization across all K over 100 calls, with objective function targeting the average of all components' results F1=1.</p>
+<p><strong>Further research</strong> is warranted to explore the design of an objective function targeting desired outcome such as F1=Precision=Recall=1 and biasing the optimization towards the preferred domain requirements.</p>
+<p>In the scenario we have run, Bayesian plateaus and provides multiple - 56 - best weights for the highest best results. Thus we average these.</p>
+<p>We also note that a weight observed multiple times at zero can be a hint that a particular feature is not adding much to model training and perhaps can be dropped. In such case and in this project, we do not remove a feature.</p>
+<p>The best Baysian optimization results have the following feature weights and metrics:<br>
+Average F1 0.9523<br>
+Average Precision 1<br>
+Average Recall 0.9166</p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-json">Average Bayesian Feature Weights = <span class="token punctuation">[</span><span class="token number">0.32922948</span><span class="token punctuation">,</span> <span class="token number">0.36130566</span><span class="token punctuation">,</span> <span class="token number">0.20008195</span><span class="token punctuation">,</span> <span class="token number">0.82066852</span><span class="token punctuation">,</span> <span class="token number">0.44855293</span><span class="token punctuation">,</span> <span class="token number">0.62657605</span><span class="token punctuation">,</span> <span class="token number">0.36378109</span><span class="token punctuation">,</span> <span class="token number">0.4405338</span><span class="token punctuation">,</span> <span class="token number">0.2413675</span><span class="token punctuation">]</span></code></pre></div>
+<p>We re-run KLSH with these weights and for each Component we select the cluster results for the earliest highest F-1 in the dataframe. Therefore, we judge the success of the clustering algorithm result based on F-1 which does not require the implementation of an automated elbow method result interpretation and decision process.</p>
+<p><strong>Component 0: Incorrect at K=4</strong><br>
+Best silhouette K = 2; Elbow Knee K = 1 or 3, Visual Elbow k=3 or 4; F1=4<br>
+<img src="images/klsh_elbow_component0_weight.png" alt="klsh_elbow_component0_weight.png"></p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-json">== Final Clusters<span class="token operator">:</span> ==
+k=<span class="token number">1</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">2</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">3</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">4</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">5</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">6</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">7</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">8</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">9</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">10</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">}</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>K</th>
+<th style="text-align: right">F1</th>
+<th style="text-align: right">Precision</th>
+<th style="text-align: right">Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right">0.524590</td>
+<td style="text-align: right">0.355556</td>
+<td style="text-align: right">1.0000</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right">0.461538</td>
+<td style="text-align: right">0.333333</td>
+<td style="text-align: right">0.7500</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right">0.750000</td>
+<td style="text-align: right">0.750000</td>
+<td style="text-align: right">0.7500</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right">0.857143</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.7500</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right">0.720000</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.5625</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align: right">0.476190</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.3125</td>
+</tr>
+<tr>
+<td>7</td>
+<td style="text-align: right">0.400000</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.2500</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align: right">0.222222</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.1250</td>
+</tr>
+<tr>
+<td>9</td>
+<td style="text-align: right">0.117647</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.0625</td>
+</tr>
+<tr>
+<td>10</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Component 1: Correct at K=2</strong><br>
+Best silhouette K = 2; Elbow Knee K = 1 or 2, Visual Elbow k=2; F1=2<br>
+<img src="images/klsh_elbow_component1_weight.png" alt="klsh_elbow_component1_weight.png"></p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-json">== Final Clusters<span class="token operator">:</span> ==
+k=<span class="token number">1</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">14</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">2</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">3</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">4</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">5</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">13</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">6</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">13</span><span class="token punctuation">]</span><span class="token punctuation">}</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>K</th>
+<th style="text-align: right">F1</th>
+<th style="text-align: right">Precision</th>
+<th style="text-align: right">Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right">0.800000</td>
+<td style="text-align: right">0.666667</td>
+<td style="text-align: right">1.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">1.0</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right">0.571429</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.4</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right">0.333333</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.2</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right">0.181818</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">0.1</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Component 2: Correct at K=1</strong><br>
+Best silhouette K = 2; Elbow Knee K = 1 or 2, Visual Elbow k=2; F1=1<br>
+<img src="images/klsh_elbow_component2_weight.png" alt="klsh_elbow_component2_weight.png"></p>
+<div class="codeblock"><pre class="hl hl-onedark"><code class="language-json">== Final Clusters<span class="token operator">:</span> ==
+k=<span class="token number">1</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">17</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">2</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">3</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">19</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">18</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">4</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">18</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">19</span><span class="token punctuation">]</span><span class="token punctuation">}</span>
+k=<span class="token number">5</span><span class="token operator">:</span>  <span class="token punctuation">{</span><span class="token number">0</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">18</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">19</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">]</span><span class="token punctuation">}</span></code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>K</th>
+<th style="text-align: right">F1</th>
+<th style="text-align: right">Precision</th>
+<th style="text-align: right">Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right">1.000000</td>
+<td style="text-align: right">1.0</td>
+<td style="text-align: right">1.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right">0.750000</td>
+<td style="text-align: right">1.0</td>
+<td style="text-align: right">0.6</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right">0.461538</td>
+<td style="text-align: right">1.0</td>
+<td style="text-align: right">0.3</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right">0.181818</td>
+<td style="text-align: right">1.0</td>
+<td style="text-align: right">0.1</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right">0.000000</td>
+<td style="text-align: right">0.0</td>
+<td style="text-align: right">0.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>We conclude:</p>
+<ul>
+<li>The silhouette score is significantly more consistent for these runs though not necessarily more accurate.</li>
+<li>Component 0 incorrectly classifies record 3. The remaining records are correctly grouped. It is fair to say record 3's ground truth may have also been a singleton with the assumptions we made and perhaps we were too extreme.</li>
+<li>Component 1 Correctly classifies groups and singleton.</li>
+<li>Component 2: correctly classifies all records in the same group.</li>
+</ul>
+
+<h3 id="step_4_-_cosine_similarity_overlay_to_klsh_results">Step 4 - Cosine Similarity Overlay to KLSH results</h3>
+<p><strong>Further research</strong> may benefit this analysis by normalizing the transformed features as input to the KMeans algorithm and thereby remove the influence of magnitude. A more manually laborous but perhaps insightful approach may be by filtering out input records to the KMeans algorithm based on cosine similarity to focus on the angle between vectors and remove the influence of magnitude, unlike the KMeans ecludian distance.</p>
+<p>As shown on the heat map below which shows the cosine similarity for records in component 0, we may have been too extreme adding typos to the dataset features for record 3 and it may deserve to be an entity by itself and indeed unrelated to records 0,1,2,4.</p>
+<p><img src="images/heatmap_cossim_compo_0.png" alt="heatmap_cossim_compo_0.png"></p>
+
+<h4 id="results">Results</h4>
+<p>We conclude that post feature weight optimization, the training set exhibits the following performance metrics:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>F1</th>
+<th>Precision</th>
+<th>Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.857143</td>
+<td>1.000000</td>
+<td>0.750000</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1.000000</td>
+<td>1.000000</td>
+<td>1.000000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1.000000</td>
+<td>1.000000</td>
+<td>1.000000</td>
+</tr>
+<tr>
+<td>Average</td>
+<td>0.952381</td>
+<td>1.000000</td>
+<td>0.916667</td>
+</tr>
+</tbody>
+</table></div>
+<p>Generalization of these results with a larger training dataset and an evaluation dataset may surface considerations not addressed and yield better results.</p>
+
+<h2 id="conclusion_and_discussion">Conclusion and Discussion</h2>
+<p>The resulting F-1/Precision/Recall=0.952/1.00/0.916 is a good start and domain input on blocking rules, feature engineering experimentation and transformations can greatly increase these results.</p>
+<p>A blocking graph approach helps us scale this solution for larger datasets by reducing all record comparisons which is an O(n<mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: 0;" xmlns="http://www.w3.org/2000/svg" width="0.988ex" height="1.887ex" role="img" focusable="false" viewBox="0 -833.9 436.6 833.9" aria-label="^2"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msup"><g data-mml-node="mi"></g><g data-mml-node="mn" transform="translate(33,363) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g></svg></mjx-container>) to O(n). Smaller datasets may benefit from skipping blocking all together and creating embeddings for those features, e.g. in the case of this publication, a phonetic embedding for record names.</p>
+<p>The blocking rules approach can be easily expanded and capture nuances specific to the domain with a deeper graph.</p>
+<p>The pre-processing techniques applied to a dataset, distance measure and clustering algorithm can have a significant impact on the final clustering results. In this project, we found that optimizing feature weights helped us correctly classify the records in one of the two incorrectly classified components. In addition, further distance conditions in pair selection may also help capture outliers and new entities. This provides an interesting opportunity to create ensembles and diversify the way we capture nuances in the dataset.</p>
+<p>Blocking rule refinement and the optimization of the order as to how these are applied can generate more accurate component composition results and help in finding singletons pre-KLSH clustering. Elbow and silhouette unsupervised k-determination is difficult. For instance, the K determined by the <a href="https://kneed.readthedocs.io/en/stable/parameters.html" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>KneeLocator</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> library requires the user to run the algorithm having previously established the type of curve (convex, concave) and its slope. An automated solution or computer vision solution can help us determine the value for these parameters but we find that the user's visual comparison of these metrics and F-1 helps reach a more robust k-determination.</p>
+<p>We often find that a production pipeline requires the program to determine K without user intervention. There may be scope for <strong>further research</strong> to achieve this by training a classifier such as <a href="https://xgboost.readthedocs.io/en/release_3.0.0/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>XGBoost</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>, and using an X-training_dataset composed of the record features,  Elbow KneeLocator K  result, silhouette score K result, and a desired F-1/Precision/Recall target; the Y-training_dataset the ground truth K.</p>
+<p>The resulting bayesian optimized weights gives us some insight into the average importance placed by the model across features, components and clusters. We observe resonance and longevity_sin drive a great deal of the result in this analysis whilst the tension feature does not. Domain knowledge may bias these results or justify its meaning.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tension_adj_cos</td>
+<td>0.32922948</td>
+</tr>
+<tr>
+<td>tension_adj_sin</td>
+<td>0.36130566</td>
+</tr>
+<tr>
+<td>tension</td>
+<td>0.20008195</td>
+</tr>
+<tr>
+<td>resonance</td>
+<td>0.82066852</td>
+</tr>
+<tr>
+<td>longevity_cos</td>
+<td>0.44855293</td>
+</tr>
+<tr>
+<td>longevity_sin</td>
+<td>0.62657605</td>
+</tr>
+<tr>
+<td>quality_cos</td>
+<td>0.36378109</td>
+</tr>
+<tr>
+<td>quality_sin</td>
+<td>0.44053380</td>
+</tr>
+<tr>
+<td>amt_sold</td>
+<td>0.24136750</td>
+</tr>
+</tbody>
+</table></div>
+<p>There may be scope for <strong>further research</strong> to further increase the interpretability of our results. On possible approach may entail training a supervised classifier e.g. random forest with x_training=record_norm_features and y=record_cluster. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html#sklearn.ensemble.RandomForestClassifier.feature_importances_" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>feature_importances_</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> can yield insight onto the drivers for our results since it give us the statistical accumulation of the impurity decrease within each tree.</p>
+<p>Alternatively, the analysis of the distribution for each feature in each cluster may shed some light how these also affect clustering.</p>
+
+<h2 id="further_research">Further Research</h2>
+<p>The list below outlines potential further research that was mentioned in this article and that we may enhance once the core methodologies have been completed.</p>
+<ul>
+<li>
+<p><b>Enhancement to Entity Resolution with KLSH publication: </b><br>
+Replacement of KLSH for Hierarchical clustering</p>
+</li>
+<li>
+<p>Enhancement to Entity Resolution with KLSH publication:<br>
+Adding record name phonetic encoding and its vectorization or one hot encoding to KLSH feature inputs</p>
+</li>
+<li>
+<p>Blocking hierarchical order optimization via bayesian optimization:<br>
+Instead of banking on a single blocking phonetic rule to block, we add additional blocking rules (e.g. numeric bins, etc) to generate a graph. We run bayesian optimization to select the hierarchical order of rules, alter rule values (e.g. number of bins, sampling such as np.linspace, np.logspace, etc).</p>
+</li>
+<li>
+<p>Application of multiple similarity methods as an ensemble:<br>
+Application of different pre-processing methods to run similarity measures including cosine similarity and dot product to capture both angle and magnitude.</p>
+</li>
+<li>
+<p>Normalization of the the transformed features as input to the KMeans algorithm and thereby remove the influence of magnitude, unlike the KMeans ecludian distance. A more laborous but perhaps insightful approach may be by filtering out input records for the KMeans algorithm based on cosine similarity to focus on the angle between vectors.</p>
+</li>
+<li>
+<p>Unsupervised k-determination classifier:<br>
+Train a classifier such as <a href="https://xgboost.readthedocs.io/en/release_3.0.0/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>XGBoost</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a>, and using X-training_dataset composed of the record features,  Elbow KneeLocator K  result, silhouette score K result, and a desired F-1/Precision/Recall target; the Y-training_dataset the ground truth K.</p>
+</li>
+<li>
+<p>KLSH Interpretability - Supervised Learning:<br>
+Train a supervised classifier e.g. random forest with x_training=record_norm_features and y=record_cluster. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html#sklearn.ensemble.RandomForestClassifier.feature_importances_" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>feature_importances_</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> can yield insight onto the drivers for our results since it give us the statistical accumulation of the impurity decrease within each tree.</p>
+</li>
+<li>
+<p>KLSH Interpretability:<br>
+A violin plot can shed light on the distribution for each feature in each cluster and thus the importance each feature plays on the final clustering classification.</p>
+</li>
+</ul>
+
+<h1 id="references">References</h1>
+<ul>
+<li>[1] Steorts, Rebecca C., Anshumali Shrivastava “Probabilistic Blocking with An Application to the Syrian Conflict” October 2018, <a href="https://arxiv.org/pdf/1810.05497" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>arXiv 1810.05497</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li><a href="https://medium.com/@hbrylkowski/locality-sensitive-hashing-explained-304eb39291e4" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>LSH Explained</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li><a href="https://www.youtube.com/watch?app=desktop&#x26;v=z75LcE4kcfs&#x26;t=0s" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Numbers, categories, locations, images, text. How to embed the world?</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li>Research <a href="https://arxiv.org/abs/2403.05440" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Is Cosine-Similarity of Embeddings Really About Similarity?</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li><a href="https://essay.utwente.nl/96658/1/Meijerman_MA_EEMCS.pdf" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Use of more algos on phonetic decreases missing matches and increases precision by reducing false matches that might occur with just one algorithm</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li><a href="https://medium.com/sitechassethealthcenter/gaussian-process-to-optimize-hyperparameters-of-an-algorithm-5b4810277527" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Medium article with approach to setup bayes skopt.callbacks Custom Early Stopper</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li><a href="https://faingezicht.com/articles/2024/09/03/entity-resolution/" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>"Roughly Everything You Need to Know About Entity Resolution"</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+<li><a href="https://www.youtube.com/watch?v=hKVUoybhepA" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>Rebecca Steorts presentation: (Almost) all of entity resolution</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a> and <a href="https://arxiv.org/pdf/1810.05497" class="lnk ext" target="_blank" rel="noopener noreferrer"><span>research paper</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li>
+</ul>
+
+<br>
+© 2025 Sergio Solorzano Gimenez. This work is licensed under Creative Commons Attribution 4.0 International License (CC BY 4.0). 
+<p>This is a preprint version. Cite as: Solorzano Gimenez, S. (2025). Entity Resolution: Meta-Blocking and KLSH. [Preprint]. ReadyTensor. The content has not undergone peer review and is subject to change. DOI: 10.5281/zenodo.15685013</p>
+<p>Dataset DOI: 10.5281/zenodo.15704974</p>
+<p>Keywords: entity resolution, deduplication, linkage, blocking, meta-blocking, machine learning, clustering, tabular data</p>
+</div>
+</article>
+<aside class="sidebar" aria-label="Contents and archive record">
+<div class="aside-inner">
+<nav class="toc" aria-labelledby="toc-title"><h2 class="side-title" id="toc-title">Table of contents</h2><ol class="toc-list"><li class="lvl-1"><a href="#introduction" title="Introduction">Introduction</a></li><li class="lvl-1"><a href="#dataset" title="Dataset">Dataset</a></li><li class="lvl-1"><a href="#methodology" title="Methodology">Methodology</a></li><li class="lvl-2"><a href="#ground_truth_results" title="Ground Truth results:">Ground Truth results:</a></li><li class="lvl-2"><a href="#methodology_steps" title="Methodology Steps">Methodology Steps</a></li><li class="lvl-3"><a href="#step_1_-_meta-blocking_and_graphs" title="Step 1 - Meta-Blocking and Graphs">Step 1 - Meta-Blocking and Graphs</a></li><li class="lvl-4"><a href="#block_generation" title="Block Generation">Block Generation</a></li><li class="lvl-4"><a href="#graph_components" title="Graph Components">Graph Components</a></li><li class="lvl-4"><a href="#pruned_components" title="Pruned Components">Pruned Components</a></li><li class="lvl-3"><a href="#step_2_-_kmeans_locality_sensitive_hashing_klsh" title="Step 2 - Kmeans Locality Sensitive Hashing (KLSH)">Step 2 - Kmeans Locality Sensitive Hashing (KLSH)</a></li><li class="lvl-4"><a href="#feature_transformation" title="Feature Transformation">Feature Transformation</a></li><li class="lvl-4"><a href="#weight_relative_importance_of_different_features" title="Weight relative importance of different features:">Weight relative importance of different features:</a></li><li class="lvl-4"><a href="#kmeans_fitting_we_cluster_records_using_a_k-means_algorithm_with_an_adjustable_k_parameter" title="KMeans fitting: We cluster records using a k-means algorithm with an adjustable k parameter.">KMeans fitting: We cluster records using a k-means algorithm with an adjustable k parameter.</a></li><li class="lvl-4"><a href="#k-means_clustering_transformed_feature_data" title="K-means clustering: Transformed Feature Data">K-means clustering: Transformed Feature Data</a></li><li class="lvl-3"><a href="#step_3_-_k-means_clustering_weighting_transformed_feature_data" title="Step 3 - K-means clustering: Weighting Transformed Feature Data">Step 3 - K-means clustering: Weighting Transformed Feature Data</a></li><li class="lvl-3"><a href="#step_4_-_cosine_similarity_overlay_to_klsh_results" title="Step 4 - Cosine Similarity Overlay to KLSH results">Step 4 - Cosine Similarity Overlay to KLSH results</a></li><li class="lvl-4"><a href="#results" title="Results">Results</a></li><li class="lvl-2"><a href="#conclusion_and_discussion" title="Conclusion and Discussion">Conclusion and Discussion</a></li><li class="lvl-2"><a href="#further_research" title="Further Research">Further Research</a></li><li class="lvl-1"><a href="#references" title="References">References</a></li></ol></nav>
+<section class="resources" aria-labelledby="res-0"><h2 class="side-title" id="res-0">Datasets</h2><ul><li><a class="lnk ext" href="https://drive.google.com/file/d/1uWZWkqOq-9g-Td9DNbpJtdSMCYrLth-T/view?usp=sharing" target="_blank" rel="noopener noreferrer"><span>training_piano_models_dataset</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></li></ul></section><p class="note side-note">Code and dataset entries are external links listed on the Ready Tensor page; their content is not stored in this archive.</p>
+<section class="archive-info" aria-labelledby="arch-title">
+<h2 class="side-title" id="arch-title">Archive record</h2>
+<dl>
+<dt>Original URL</dt><dd><a class="lnk ext" href="https://app.readytensor.ai/publications/entity-resolution-meta-blocking-and-klsh-3hz55CPSvHPs" target="_blank" rel="noopener noreferrer"><span>app.readytensor.ai/publications/entity-resolution-meta-blocking-and-klsh-3hz55CPSvHPs</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br><span class="note">Ready Tensor goes offline on 30 December 2026.</span></dd>
+<dt>Authors</dt><dd>Sergio Solorzano</dd>
+<dt>Published</dt><dd>May 13, 2025 (2025-05-13T17:22:14Z)</dd>
+<dt>Licence label on the Ready Tensor page</dt><dd>MIT License</dd>
+<dt>Licence statement in the article</dt><dd><blockquote>© 2025 Sergio Solorzano Gimenez. This work is licensed under Creative Commons Attribution 4.0 International License (CC BY 4.0).</blockquote><span class="note">Source: article text, final section (original.md line 530). The archive records both statements and does not reconcile them.</span></dd>
+<dt>DOI</dt><dd>Preprint (Zenodo): <a class="lnk ext" href="https://doi.org/10.5281/zenodo.15685013" target="_blank" rel="noopener noreferrer"><span>10.5281/zenodo.15685013</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br><span class="note">version DOI given in the article (record https://zenodo.org/records/15685013; concept DOI 10.5281/zenodo.15685012). Zenodo lists the licence as CC BY 4.0.</span></dd><dd>Dataset (Zenodo): <a class="lnk ext" href="https://doi.org/10.5281/zenodo.15704974" target="_blank" rel="noopener noreferrer"><span>10.5281/zenodo.15704974</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a><br><span class="note">dataset DOI given in the article (record https://zenodo.org/records/15704975: piano_dataset.csv, piano_dataset_readme.txt). Zenodo lists the licence as CC BY 4.0.</span></dd>
+<dt>Citation (from the article)</dt><dd>This is a preprint version. Cite as: Solorzano Gimenez, S. (2025). Entity Resolution: Meta-Blocking and KLSH. [Preprint]. ReadyTensor. The content has not undergone peer review and is subject to change. DOI: 10.5281/zenodo.15685013</dd>
+<dt>Project links (from the article)</dt><dd><a class="lnk ext" href="https://github.com/sergiosolorzano/entity_resolution/tree/main/block_klsh" target="_blank" rel="noopener noreferrer"><span>Code repository (GitHub)</span><svg class="ext-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h7v7h-2V6.41l-8.29 8.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H6v11h11v-5h2v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path></svg></a></dd>
+<dt>Reads</dt><dd>49, as displayed on 19 December 2026</dd>
+<dt>Archived</dt><dd>19 December 2026</dd>
+<dt>Files</dt><dd><a href="publication.pdf">publication.pdf</a> · <a href="original.md">original.md</a> · <a href="README.md">README.md</a> · <span class="note">images/ folder: 13 image files shown in the article</span></dd>
+</dl>
+</section>
+</div>
+</aside>
+</div>
+</main>
+</div>
+<footer class="archive-footer">
+<div class="archive-footer-inner">
+<a class="back-link" href="../index.html">‹ Back to archive</a>
+<span>Archived from Ready Tensor on 19 December 2026. Article text, figures and code belong to the authors.</span>
+</div>
+</footer>
+</body>
+</html>
