@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.2.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="avatar_x5F_23" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+	x="0px" y="0px" viewBox="0 0 583.9 583.9" style="enable-background:new 0 0 583.9 583.9;" xml:space="preserve">
+	<style type="text/css">
+		.st0 {
+			fill: #F5F7C4;
+		}
+
+		.st1 {
+			fill: #373B40;
+		}
+
+		.st2 {
+			fill: #BDD503;
+		}
+
+		.st3 {
+			fill: #141106;
+		}
+
+		.st4 {
+			fill: #00A6AA;
+		}
+
+		.st5 {
+			fill: #080A08;
+		}
+	</style>
+	<g id="avatar_x5F_23_1_">
+		<circle class="st0" cx="292.58" cy="292.47" r="296" />
+		<g>
+
+			<rect x="182.2" y="301.1" transform="matrix(0.9479 -0.3186 0.3186 0.9479 -86.8876 81.7782)" class="st1"
+				width="48.6" height="10.8" />
+
+			<rect x="364.7" y="301.1" transform="matrix(-0.9479 -0.3186 0.3186 -0.9479 660.1613 720.938)" class="st1"
+				width="48.6" height="10.8" />
+		</g>
+		<g>
+
+			<rect x="179.9" y="325" transform="matrix(0.9757 -0.2189 0.2189 0.9757 -72.0225 49.2984)" class="st1" width="13.1"
+				height="49.4" />
+
+			<rect x="402.5" y="325" transform="matrix(-0.9757 -0.2189 0.2189 -0.9757 731.7398 780.4277)" class="st1"
+				width="13.1" height="49.4" />
+		</g>
+		<g>
+			<circle class="st2" cx="180.6" cy="318.4" r="13" />
+			<circle class="st2" cx="415" cy="318.4" r="13" />
+			<rect x="222.3" y="288.7" class="st2" width="20.8" height="20.8" />
+			<rect x="351.2" y="288.7" class="st2" width="20.8" height="20.8" />
+		</g>
+		<g>
+			<circle class="st1" cx="180.7" cy="318" r="7.7" />
+			<circle class="st1" cx="415.2" cy="318.8" r="7.7" />
+		</g>
+		<g>
+			<rect x="231.3" y="234.5" class="st3" width="130.3" height="95.4" />
+			<path class="st2"
+				d="M339.8,474.3h-86.8c-21.5,0-39-17.5-39-39V316.7h164.8v118.6C378.8,456.8,361.4,474.3,339.8,474.3z" />
+			<path class="st2" d="M378.8,267.9H214.1V177c0-35.5,28.7-64.2,64.2-64.2h36.4c35.5,0,64.2,28.7,64.2,64.2V267.9z" />
+			<rect x="253.6" y="353.9" class="st4" width="90.3" height="37" />
+		</g>
+		<g>
+			<circle class="st1" cx="294.8" cy="196.2" r="58.6" />
+			<circle class="st5" cx="294.8" cy="196.2" r="40.1" />
+			<g>
+				<path class="st4" d="M281.1,211.6h-2.5c-5.1,0-9.2-4.1-9.2-9.2v-18.7c0-5.1,4.1-9.2,9.2-9.2h2.5c5.1,0,9.2,4.1,9.2,9.2v18.7
+				C290.2,207.5,286.1,211.6,281.1,211.6z" />
+				<path class="st4" d="M313.5,211.6H311c-5.1,0-9.2-4.1-9.2-9.2v-18.7c0-5.1,4.1-9.2,9.2-9.2h2.5c5.1,0,9.2,4.1,9.2,9.2v18.7
+				C322.6,207.5,318.5,211.6,313.5,211.6z" />
+				<path class="st4" d="M299.6,214.9c0,2.4-2,4.4-4.4,4.4s-4.4-2-4.4-4.4H299.6z" />
+			</g>
+			<g>
+				<circle class="st4" cx="257.1" cy="229.3" r="6.2" />
+				<circle class="st4" cx="332.3" cy="229.3" r="6.2" />
+				<circle class="st4" cx="295.2" cy="245.9" r="6.2" />
+			</g>
+		</g>
+		<g>
+			<rect x="208.8" y="266.9" class="st1" width="174.4" height="16.6" />
+			<rect x="208.8" y="314.1" class="st1" width="174.4" height="16.6" />
+		</g>
+		<g>
+			<path class="st3" d="M214,373.4c4.9,8.4,2,19.1-6.3,23.9c-8.4,4.9-19.1,2-23.9-6.3L214,373.4z" />
+
+			<rect x="181.7" y="368.7" transform="matrix(0.8646 -0.5024 0.5024 0.8646 -161.9308 148.4684)" class="st4"
+				width="25.7" height="12.1" />
+			<polygon class="st1" points="219.4,422.4 178.5,408.7 181.3,391.3 		" />
+			<polygon class="st1" points="223.9,419.7 232,377.6 215.5,371.5 		" />
+			<path class="st3" d="M383.2,373.8c-4.9,8.4-2,19.1,6.3,23.9s19.1,2,23.9-6.3L383.2,373.8z" />
+
+			<rect x="389.7" y="369.1" transform="matrix(-0.8646 -0.5024 0.5024 -0.8646 562.2498 901.7541)" class="st4"
+				width="25.7" height="12.1" />
+			<polygon class="st1" points="377.8,422.7 418.7,409.1 415.8,391.7 		" />
+			<polygon class="st1" points="373.2,420.1 365.2,378 381.7,371.8 		" />
+		</g>
+		<g>
+			<path class="st1" d="M243.4,149.7L216.7,123c-3.2-3.2-3.2-8.4,0-11.5l1.6-1.6c3.2-3.2,8.4-3.2,11.5,0l26.6,26.6
+			c3.2,3.2,3.2,8.4,0,11.5l-1.6,1.6C251.7,152.9,246.6,152.9,243.4,149.7z" />
+			<path class="st1" d="M353.3,149.7l26.6-26.6c3.2-3.2,3.2-8.4,0-11.5l-1.6-1.6c-3.2-3.2-8.4-3.2-11.5,0l-26.6,26.6
+			c-3.2,3.2-3.2,8.4,0,11.5l1.6,1.6C344.9,152.9,350.1,152.9,353.3,149.7z" />
+		</g>
+	</g>
+</svg>
